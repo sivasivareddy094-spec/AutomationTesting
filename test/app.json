@@ -1,0 +1,45 @@
+{
+  "id": "912b1929-e1b0-488d-99f8-f67f621a3577",
+  "name": "ATProject",
+  "publisher": "Default Publisher",
+  "version": "1.0.0.0",
+  "brief": "",
+  "description": "",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [
+    {
+      "id": "c7cb150b-56fa-4a90-a174-afa3b2c44b0c",
+      "name": "automationtesting",
+      "publisher": "Default Publisher",
+      "version": "1.0.0.1"
+    },
+    {
+      "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14",
+      "name": "Library Assert",
+      "publisher": "Microsoft",
+      "version": "28.5.54151.54178"
+    }
+  ],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "28.5.0.0",
+  "idRanges": [
+    {
+      "from": 90100,
+      "to": 90149
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "17.1",
+  "features": [
+    "NoImplicitWith"
+  ]
+}
