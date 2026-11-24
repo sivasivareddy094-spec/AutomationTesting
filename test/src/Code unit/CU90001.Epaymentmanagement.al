@@ -13,7 +13,7 @@ codeunit 90001 "Epayment Schedule Tests"
     [Test]
     procedure TestFullWeekSaturday()
     var
-        EpaymentCodeunit: Codeunit "YOUR ORIGINAL CODEUNIT";
+        EpaymentCodeunit: Codeunit "Epayment Management";
         BankAccountInfo: Record "Banking Account Info";
         RecurringCharges: Record "Recurring Charges";
         AgreementSchedule: Record "Agreement Schedule";
