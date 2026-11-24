@@ -29,7 +29,7 @@
   "application": "28.5.0.0",
   "idRanges": [
     {
-      "from": 90100,
+      "from": 50000,
       "to": 90149
     }
   ],
