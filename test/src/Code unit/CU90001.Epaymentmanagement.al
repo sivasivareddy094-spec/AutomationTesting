@@ -106,4 +106,14 @@ codeunit 90001 "Epayment Schedule Tests"
     //         true,
     //         'Mid-week Monday processing completed.');
     // end;
+    local procedure CreateBankingAccountInfo()
+    var
+        BankAccountInfo: Record "Banking Account Info";
+    begin
+        BankAccountInfo.Init();
+
+        // Set mandatory primary key and required fields here.
+
+        BankAccountInfo.Insert(true);
+    end;
 }
