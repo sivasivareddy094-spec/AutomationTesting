@@ -2,10 +2,13 @@
 codeunit 90001 "Epayment Schedule Tests"
 {
     Subtype = Test;
-    TestPermissions = Disabled;
-    TransactionModel = AutoRollback;
+    // TestPermissions = Disabled;
+    // TransactionModel = AutoRollback;
 
-    // TEST CASE 1: Full Week - Saturday
+    var
+        Assert: Codeunit "Library Assert";
+
+    // TEST 1: Full Week - Saturday
     [Test]
     procedure TestFullWeekSaturday()
     var
@@ -15,59 +18,130 @@ codeunit 90001 "Epayment Schedule Tests"
         AgreementSchedule: Record "Agreement Schedule";
         ACHPaymentList: Record "ACH Payment List";
         BankInfoVariant: Variant;
+        PaymentDate: Date;
+        FeeDueDate: Date;
     begin
+        PaymentDate := DMY2Date(10, 1, 2026);
+        FeeDueDate := DMY2Date(5, 1, 2026);
+
         // Arrange
+        CheckSetup();
+
         CreateTestData(
             BankAccountInfo,
             RecurringCharges,
             AgreementSchedule,
             ACHPaymentList,
-            DMY2Date(10, 1, 2026),
-            DMY2Date(5, 1, 2026));
+            PaymentDate,
+            FeeDueDate);
 
-        BankInfoVariant := BankAccountInfo;
+        // Assert test data
+        Assert.IsTrue(
+            not IsNullGuid(BankAccountInfo.sr_bankingaccountinfoId),
+            'Banking Account Info ID must be created.');
+
+        Assert.AreEqual(
+            FeeDueDate,
+            AgreementSchedule.sr_feeduedate,
+            'Fee Due Date is incorrect.');
+
+        Assert.AreEqual(
+            6,
+            Date2DWY(PaymentDate, 1),
+            'Payment date must be Saturday.');
+
+        Assert.AreEqual(
+            PaymentDate,
+            DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
+            'ACH payment start date is incorrect.');
 
         // Act
+        BankInfoVariant := BankAccountInfo;
+
         EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
             BankInfoVariant,
             RecurringCharges,
             AgreementSchedule,
             ACHPaymentList);
+
     end;
 
 
-    // TEST CASE 2: Mid Week - Monday
-    // [Test]
-    // procedure TestMidWeekMonday()
-    // var
-    //     EpaymentCodeunit: Codeunit "Epayment Management";
-    //     BankAccountInfo: Record "Banking Account Info";
-    //     RecurringCharges: Record "Recurring Charges";
-    //     AgreementSchedule: Record "Agreement Schedule";
-    //     ACHPaymentList: Record "ACH Payment List";
-    //     BankInfoVariant: Variant;
-    // begin
-    //     // Arrange
-    //     CreateTestData(
-    //         BankAccountInfo,
-    //         RecurringCharges,
-    //         AgreementSchedule,
-    //         ACHPaymentList,
-    //         DMY2Date(12, 1, 2026),
-    //         DMY2Date(10, 1, 2026));
+    // TEST 2: Mid Week - Monday
+    [Test]
+    procedure TestMidWeekMonday()
+    var
+        EpaymentCodeunit: Codeunit "Epayment Management";
+        BankAccountInfo: Record "Banking Account Info";
+        RecurringCharges: Record "Recurring Charges";
+        AgreementSchedule: Record "Agreement Schedule";
+        ACHPaymentList: Record "ACH Payment List";
+        BankInfoVariant: Variant;
+        PaymentDate: Date;
+        FeeDueDate: Date;
+    begin
+        PaymentDate := DMY2Date(12, 1, 2026);
+        FeeDueDate := DMY2Date(10, 1, 2026);
 
-    //     BankInfoVariant := BankAccountInfo;
+        // Arrange
+        CheckSetup();
 
-    //     // Act
-    //     EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
-    //         BankInfoVariant,
-    //         RecurringCharges,
-    //         AgreementSchedule,
-    //         ACHPaymentList);
-    // end;
+        CreateTestData(
+            BankAccountInfo,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList,
+            PaymentDate,
+            FeeDueDate);
+
+        // Assert test data
+        Assert.IsTrue(
+            not IsNullGuid(BankAccountInfo.sr_bankingaccountinfoId),
+            'Banking Account Info ID must be created.');
+
+        Assert.AreEqual(
+            FeeDueDate,
+            AgreementSchedule.sr_feeduedate,
+            'Fee Due Date is incorrect.');
+
+        Assert.AreEqual(
+            1,
+            Date2DWY(PaymentDate, 1),
+            'Payment date must be Monday.');
+
+        Assert.AreEqual(
+            PaymentDate,
+            DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
+            'ACH payment start date is incorrect.');
+
+        // Act
+        BankInfoVariant := BankAccountInfo;
+
+        EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
+            BankInfoVariant,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList);
+
+    end;
 
 
-    // COMMON TEST DATA CREATION
+    // CHECK SALON REPUBLIC SETUP
+    local procedure CheckSetup()
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        Assert.IsTrue(
+            SalonRepublicSetup.Get(),
+            'Salon Republic Setup record is missing.');
+
+        Assert.IsTrue(
+            SalonRepublicSetup."Convenience Fee" <> 0,
+            'Convenience Fee must be configured.');
+    end;
+
+
+    // CREATE REQUIRED TEST RECORDS
     local procedure CreateTestData(
         var BankAccountInfo: Record "Banking Account Info";
         var RecurringCharges: Record "Recurring Charges";
@@ -80,13 +154,15 @@ codeunit 90001 "Epayment Schedule Tests"
     begin
         AgreementId := CreateGuid();
 
-        // 1. Create Banking Account Info
+        // 1. BANKING ACCOUNT INFO
         BankAccountInfo.Init();
         BankAccountInfo.sr_bankingaccountinfoId := CreateGuid();
         BankAccountInfo.sr_accountname := 'TEST BANK ACCOUNT';
         BankAccountInfo.sr_bankname := 'TEST BANK';
         BankAccountInfo.sr_accounttype :=
             BankAccountInfo.sr_accounttype::Checking;
+        BankAccountInfo.sr_accountnumber := '123456789';
+        BankAccountInfo.sr_routingnumber := '123456789';
         BankAccountInfo.sr_authorizedepaymentamount := 100;
         BankAccountInfo.sr_authorizedepaymentfrequency :=
             BankAccountInfo.sr_authorizedepaymentfrequency::Weekly;
@@ -97,7 +173,7 @@ codeunit 90001 "Epayment Schedule Tests"
         BankAccountInfo.Insert(false);
 
 
-        // 2. Create Agreement Schedule
+        // 2. AGREEMENT SCHEDULE
         AgreementSchedule.Init();
         AgreementSchedule.sr_agreementscheduleId := CreateGuid();
         AgreementSchedule.sr_agreementid := AgreementId;
@@ -110,7 +186,7 @@ codeunit 90001 "Epayment Schedule Tests"
         AgreementSchedule.Insert(false);
 
 
-        // 3. Create Recurring Charges
+        // 3. RECURRING CHARGES
         RecurringCharges.Init();
         RecurringCharges.Frequency :=
             "Recurring Charge Frequency"::Weekly;
@@ -125,7 +201,7 @@ codeunit 90001 "Epayment Schedule Tests"
         RecurringCharges.Insert(false);
 
 
-        // 4. Create ACH Payment List
+        // 4. ACH PAYMENT LIST
         ACHPaymentList.Init();
         ACHPaymentList."ACH Payments ID" := CreateGuid();
         ACHPaymentList."Bank Account Info ID" :=

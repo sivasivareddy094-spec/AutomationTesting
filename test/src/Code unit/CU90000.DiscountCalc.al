@@ -85,29 +85,29 @@ codeunit 90000 "Discount Calculation Tests"
             'Final amount should be zero after 100 percent discount.');
     end;
 
-    // [Test]
-    // procedure TestDecimalDiscount()
-    // var
-    //     DiscountRec: Record "Discount Calculation";
-    // begin
-    //     // Arrange
-    //     DiscountRec.Init();
+    [Test]
+    procedure TestDecimalDiscount()
+    var
+        DiscountRec: Record "Discount Calculation";
+    begin
+        // Arrange
+        DiscountRec.Init();
 
-    //     // Act
-    //     DiscountRec.Validate("Original Amount", 999.99);
-    //     DiscountRec.Validate("Discount %", 12.5);
+        // Act
+        DiscountRec.Validate("Original Amount", 999.99);
+        DiscountRec.Validate("Discount %", 12.5);
 
-    //     // Assert
-    //     Assert.AreEqual(
-    //         125,
-    //         DiscountRec."Discount Amount",
-    //         'Decimal discount calculation is incorrect.');
+        // Assert
+        Assert.AreEqual(
+            125,
+            DiscountRec."Discount Amount",
+            'Decimal discount calculation is incorrect.');
 
-    //     Assert.AreEqual(
-    //         874.99,
-    //         DiscountRec."Final Amount",
-    //         'Final amount is incorrect after decimal discount.');
-    // end;
+        Assert.AreEqual(
+            874.99,
+            DiscountRec."Final Amount",
+            'Final amount is incorrect after decimal discount.');
+    end;
 
     // [Test]
     // procedure TestNegativeDiscountIsNotAllowed()
