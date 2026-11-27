@@ -43,93 +43,92 @@ codeunit 90002 "Calculate Recurring Charges Details Tests"
     // end;
 
 
-    [Test]
-    procedure TestMidWeekMonday()
-    var
-        BankAccountInfo: Record "Banking Account Info";
-        RecurringCharges: Record "Recurring Charges";
-        AgreementSchedule: Record "Agreement Schedule";
-        ACHPaymentList: Record "ACH Payment List";
-        BankInfoVariant: Variant;
-    begin
-        // Arrange
-        CreateTestData(
-            BankAccountInfo,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList,
-            DMY2Date(11, 1, 2027),
-            DMY2Date(11, 1, 2027));
-
-        BankInfoVariant := BankAccountInfo;
-
-        // Act
-        EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
-            BankInfoVariant,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList);
-
-        // Assert
-        Assert.IsTrue(
-            BankAccountInfo.IsEmpty() = false,
-            'Bank Account Info should exist.');
-    end;
-
     // [Test]
-    // procedure TestExistingEpaymentScheduleBecomesInactive()
+    // procedure TestMidWeekMonday()
     // var
+    //     BankAccountInfo: Record "Banking Account Info";
+    //     RecurringCharges: Record "Recurring Charges";
+    //     AgreementSchedule: Record "Agreement Schedule";
     //     ACHPaymentList: Record "ACH Payment List";
-    //     EPaymentSchedule: Record "E Payment Schedule";
-    //     AgreementID: Guid;
-    //     LicenseID: Guid;
-    //     OldACHID: Guid;
-    //     NewACHID: Guid;
-    //     ExpectedEndDate: Date;
+    //     BankInfoVariant: Variant;
     // begin
     //     // Arrange
-    //     AgreementID := CreateGuid();
-    //     LicenseID := CreateGuid();
-    //     OldACHID := CreateGuid();
-    //     NewACHID := CreateGuid();
+    //     CreateTestData(
+    //         BankAccountInfo,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList,
+    //         DMY2Date(11, 1, 2027),
+    //         DMY2Date(11, 1, 2027));
 
-    //     ACHPaymentList.Init();
-    //     ACHPaymentList."ACH Payments ID" := NewACHID;
-    //     ACHPaymentList."Agreement ID" := AgreementID;
-    //     ACHPaymentList."License ID" := LicenseID;
-    //     ACHPaymentList."Payment For" := 'Weekly';
-    //     ACHPaymentList."Current Agreement Start Date" := Today + 10;
-    //     ACHPaymentList.Insert(false);
-
-    //     EPaymentSchedule.Init();
-    //     EPaymentSchedule."Agreement ID" := AgreementID;
-    //     EPaymentSchedule."License ID" := LicenseID;
-    //     EPaymentSchedule."Payment For" := 'Weekly';
-    //     EPaymentSchedule."ACH Payment ID" := OldACHID;
-    //     EPaymentSchedule."Start Date" := Today;
-    //     EPaymentSchedule."End Date" := 0D;
-    //     EPaymentSchedule.Inactive := false;
-    //     EPaymentSchedule.Insert(false);
-
-    //     ExpectedEndDate :=
-    //         ACHPaymentList."Current Agreement Start Date" - 2;
+    //     BankInfoVariant := BankAccountInfo;
 
     //     // Act
-    //     // Call the public procedure that invokes
-    //     // MakeExistingEpaymentScheduleInactive.
+    //     EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
+    //         BankInfoVariant,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList);
 
     //     // Assert
-    //     EPaymentSchedule.Get(EPaymentSchedule."Entry No.");
-
     //     Assert.IsTrue(
-    //         EPaymentSchedule.Inactive,
-    //         'Existing E-Payment Schedule should become inactive.');
-
-    //     Assert.AreEqual(
-    //         ExpectedEndDate,
-    //         EPaymentSchedule."End Date",
-    //         'End Date should be updated to the cutoff date.');
+    //         BankAccountInfo.IsEmpty() = false,
+    //         'Bank Account Info should exist.');
     // end;
+
+    [Test]
+    procedure TestExistingEpaymentScheduleBecomesInactive()
+    var
+        ACHPaymentList: Record "ACH Payment List";
+        EPaymentSchedule: Record "E Payment Schedule";
+        AgreementID: Guid;
+        LicenseID: Guid;
+        OldACHID: Guid;
+        NewACHID: Guid;
+        ExpectedEndDate: Date;
+    begin
+        // Arrange
+        AgreementID := CreateGuid();
+        LicenseID := CreateGuid();
+        OldACHID := CreateGuid();
+        NewACHID := CreateGuid();
+
+        ACHPaymentList.Init();
+        ACHPaymentList."ACH Payments ID" := NewACHID;
+        ACHPaymentList."Agreement ID" := AgreementID;
+        ACHPaymentList."License ID" := LicenseID;
+        ACHPaymentList."Payment For" := 'Weekly';
+        ACHPaymentList."Current Agreement Start Date" := Today + 10;
+        ACHPaymentList.Insert(false);
+
+        EPaymentSchedule.Init();
+        EPaymentSchedule."Agreement ID" := AgreementID;
+        EPaymentSchedule."License ID" := LicenseID;
+        EPaymentSchedule."Payment For" := 'Weekly';
+        EPaymentSchedule."ACH Payment ID" := OldACHID;
+        EPaymentSchedule."Start Date" := Today;
+        EPaymentSchedule."End Date" := 0D;
+        EPaymentSchedule.Inactive := false;
+        EPaymentSchedule.Insert(false);
+
+        ExpectedEndDate :=
+            ACHPaymentList."Current Agreement Start Date" - 2;
+
+        // Act
+        // Call the public procedure that invokes
+        // MakeExistingEpaymentScheduleInactive.
+
+        // Assert
+        EPaymentSchedule.Get(EPaymentSchedule."Entry No.");
+        Assert.IsTrue(
+            EPaymentSchedule.Inactive,
+            'Existing E-Payment Schedule should become inactive.');
+
+        Assert.AreEqual(
+            ExpectedEndDate,
+            EPaymentSchedule."End Date",
+            'End Date should be updated to the cutoff date.');
+    end;
 
     // [Test]
     // procedure TestEmptyAgreementIDDoesNotModifySchedule()
