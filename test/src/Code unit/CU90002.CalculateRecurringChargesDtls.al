@@ -8,43 +8,8 @@ codeunit 90002 "Calculate Recurring Charges Details Tests"
         Assert: Codeunit "Library Assert";
         EpaymentManagement: Codeunit "Epayment Management";
 
-    [Test]
-    procedure TestFullWeekSaturday()
-    var
-        BankAccountInfo: Record "Banking Account Info";
-        RecurringCharges: Record "Recurring Charges";
-        AgreementSchedule: Record "Agreement Schedule";
-        ACHPaymentList: Record "ACH Payment List";
-        BankInfoVariant: Variant;
-    begin
-        // Arrange
-        CreateTestData(
-            BankAccountInfo,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList,
-            DMY2Date(10, 1, 2027),
-            DMY2Date(9, 1, 2027));
-
-        BankInfoVariant := BankAccountInfo;
-
-        // Act
-        EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
-            BankInfoVariant,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList);
-
-        // Assert
-        Assert.AreEqual(
-            Database::"Banking Account Info",
-            BankAccountInfo.RecordId.TableNo,
-            'Bank Account Info record should be valid.');
-    end;
-
-
     // [Test]
-    // procedure TestMidWeekMonday()
+    // procedure TestFullWeekSaturday()
     // var
     //     BankAccountInfo: Record "Banking Account Info";
     //     RecurringCharges: Record "Recurring Charges";
@@ -58,8 +23,8 @@ codeunit 90002 "Calculate Recurring Charges Details Tests"
     //         RecurringCharges,
     //         AgreementSchedule,
     //         ACHPaymentList,
-    //         DMY2Date(11, 1, 2027),
-    //         DMY2Date(11, 1, 2027));
+    //         DMY2Date(10, 1, 2027),
+    //         DMY2Date(9, 1, 2027));
 
     //     BankInfoVariant := BankAccountInfo;
 
@@ -71,10 +36,45 @@ codeunit 90002 "Calculate Recurring Charges Details Tests"
     //         ACHPaymentList);
 
     //     // Assert
-    //     Assert.IsTrue(
-    //         BankAccountInfo.IsEmpty() = false,
-    //         'Bank Account Info should exist.');
+    //     Assert.AreEqual(
+    //         Database::"Banking Account Info",
+    //         BankAccountInfo.RecordId.TableNo,
+    //         'Bank Account Info record should be valid.');
     // end;
+
+
+    [Test]
+    procedure TestMidWeekMonday()
+    var
+        BankAccountInfo: Record "Banking Account Info";
+        RecurringCharges: Record "Recurring Charges";
+        AgreementSchedule: Record "Agreement Schedule";
+        ACHPaymentList: Record "ACH Payment List";
+        BankInfoVariant: Variant;
+    begin
+        // Arrange
+        CreateTestData(
+            BankAccountInfo,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList,
+            DMY2Date(11, 1, 2027),
+            DMY2Date(11, 1, 2027));
+
+        BankInfoVariant := BankAccountInfo;
+
+        // Act
+        EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
+            BankInfoVariant,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList);
+
+        // Assert
+        Assert.IsTrue(
+            BankAccountInfo.IsEmpty() = false,
+            'Bank Account Info should exist.');
+    end;
 
     // [Test]
     // procedure TestExistingEpaymentScheduleBecomesInactive()
