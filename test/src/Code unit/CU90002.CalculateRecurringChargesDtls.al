@@ -1,8 +1,8 @@
-codeunit 90001 "Epayment Schedule Tests"
+codeunit 90002 "Calculate Recurring Charges Details Tests"
 {
     Subtype = Test;
-    TestPermissions = Disabled;
-    TransactionModel = AutoRollback;
+    // TestPermissions = Disabled;
+    // TransactionModel = AutoRollback;
 
     var
         Assert: Codeunit "Library Assert";
