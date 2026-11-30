@@ -18,11 +18,14 @@ codeunit 90001 "Epayment Schedule Tests"
         RecurringCharges: Record "Recurring Charges";
         AgreementSchedule: Record "Agreement Schedule";
         ACHPaymentList: Record "ACH Payment List";
+        EpaymentSchedule: Record "E Payment Schedule";
         BankInfoVariant: Variant;
         PaymentDate: Date;
         FeeDueDate: Date;
+        ActualCount: Integer;
     begin
-        // Arrange
+        // ARRANGE
+
         PaymentDate := DMY2Date(10, 1, 2026);
         FeeDueDate := DMY2Date(5, 1, 2026);
 
@@ -36,23 +39,26 @@ codeunit 90001 "Epayment Schedule Tests"
             PaymentDate,
             FeeDueDate);
 
-        // Assert - Input validation
+        // ASSERT 1: Verify Saturday
         Assert.AreEqual(
             6,
             Date2DWY(PaymentDate, 1),
             'Payment date should be Saturday.');
 
+        // ASSERT 2: Verify Agreement Schedule Fee Due Date
         Assert.AreEqual(
             FeeDueDate,
             AgreementSchedule.sr_feeduedate,
             'Agreement fee due date is incorrect.');
 
+        // ASSERT 3: Verify ACH Payment Start Date
         Assert.AreEqual(
             PaymentDate,
             DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
             'ACH payment start date is incorrect.');
 
-        // Act
+        // ACT
+
         BankInfoVariant := BankAccountInfo;
 
         EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
@@ -60,6 +66,35 @@ codeunit 90001 "Epayment Schedule Tests"
             RecurringCharges,
             AgreementSchedule,
             ACHPaymentList);
+
+        // ASSERT 4: Verify E-Payment Schedule creation
+
+        EpaymentSchedule.Reset();
+
+        EpaymentSchedule.SetRange(
+            "Agreement ID",
+            ACHPaymentList."Agreement ID");
+
+        EpaymentSchedule.SetRange(
+            "ACH Payment ID",
+            ACHPaymentList."ACH Payments ID");
+
+        EpaymentSchedule.SetRange(
+            "CRM Renewal",
+            false);
+
+        ActualCount := EpaymentSchedule.Count();
+
+        Assert.IsTrue(
+            ActualCount > 0,
+            'E-Payment Schedule should be created for Saturday payment.');
+
+        // ASSERT 5: Verify that the created record exists
+
+        Assert.IsTrue(
+            EpaymentSchedule.FindFirst(),
+            'E-Payment Schedule record was not found.');
+
     end;
 
 
