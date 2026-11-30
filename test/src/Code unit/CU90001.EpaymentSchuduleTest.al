@@ -98,58 +98,58 @@ codeunit 90001 "Epayment Schedule Tests"
     end;
 
 
-    // // TEST CASE 2: Mid Week - Monday
-    // // This test case verifies that when the payment date falls on a Monday, the ACH payment schedule is generated correctly.
-    // [Test]
-    // procedure TestMidWeekMonday()
-    // var
-    //     EpaymentCodeunit: Codeunit "Epayment Management";
-    //     BankAccountInfo: Record "Banking Account Info";
-    //     RecurringCharges: Record "Recurring Charges";
-    //     AgreementSchedule: Record "Agreement Schedule";
-    //     ACHPaymentList: Record "ACH Payment List";
-    //     BankInfoVariant: Variant;
-    //     PaymentDate: Date;
-    //     FeeDueDate: Date;
-    // begin
-    //     // Arrange
-    //     PaymentDate := DMY2Date(12, 1, 2026);
-    //     FeeDueDate := DMY2Date(10, 1, 2026);
+    // TEST CASE 2: Mid Week - Monday
+    // This test case verifies that when the payment date falls on a Monday, the ACH payment schedule is generated correctly.
+    [Test]
+    procedure TestMidWeekMonday()
+    var
+        EpaymentCodeunit: Codeunit "Epayment Management";
+        BankAccountInfo: Record "Banking Account Info";
+        RecurringCharges: Record "Recurring Charges";
+        AgreementSchedule: Record "Agreement Schedule";
+        ACHPaymentList: Record "ACH Payment List";
+        BankInfoVariant: Variant;
+        PaymentDate: Date;
+        FeeDueDate: Date;
+    begin
+        // Arrange
+        PaymentDate := DMY2Date(12, 1, 2026);
+        FeeDueDate := DMY2Date(10, 1, 2026);
 
-    //     CheckSetup();
+        CheckSetup();
 
-    //     CreateTestData(
-    //         BankAccountInfo,
-    //         RecurringCharges,
-    //         AgreementSchedule,
-    //         ACHPaymentList,
-    //         PaymentDate,
-    //         FeeDueDate);
+        CreateTestData(
+            BankAccountInfo,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList,
+            PaymentDate,
+            FeeDueDate);
 
-    //     // Assert - Input validation
-    //     Assert.AreEqual(
-    //         1,
-    //         Date2DWY(PaymentDate, 1),
-    //         'Payment date should be Monday.');
+        // Assert - Input validation
+        Assert.AreEqual(
+            1,
+            Date2DWY(PaymentDate, 1),
+            'Payment date should be Monday.');
 
-    //     Assert.AreEqual(
-    //         FeeDueDate,
-    //         AgreementSchedule.sr_feeduedate,
-    //         'Agreement fee due date is incorrect.');
+        Assert.AreEqual(
+            FeeDueDate,
+            AgreementSchedule.sr_feeduedate,
+            'Agreement fee due date is incorrect.');
 
-    //     Assert.IsTrue(
-    //         AgreementSchedule.sr_IsLastRow,
-    //         'Agreement should be marked as last row.');
+        Assert.IsTrue(
+            AgreementSchedule.sr_IsLastRow,
+            'Agreement should be marked as last row.');
 
-    //     // Act
-    //     BankInfoVariant := BankAccountInfo;
+        // Act
+        BankInfoVariant := BankAccountInfo;
 
-    //     EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
-    //         BankInfoVariant,
-    //         RecurringCharges,
-    //         AgreementSchedule,
-    //         ACHPaymentList);
-    // end;
+        EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
+            BankInfoVariant,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList);
+    end;
 
 
     // // TEST CASE 3: Staggered End Date - Wednesday
