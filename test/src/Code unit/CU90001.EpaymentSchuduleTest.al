@@ -28,8 +28,10 @@ codeunit 90001 "Epayment Schedule Tests"
         PaymentDate := DMY2Date(10, 1, 2026);
         FeeDueDate := DMY2Date(5, 1, 2026);
 
+        // Step 1: Create Salon Republic Setup
         CheckSetup();
 
+        // Step 2: Create test records
         CreateTestData(
             BankAccountInfo,
             RecurringCharges,
@@ -76,7 +78,9 @@ codeunit 90001 "Epayment Schedule Tests"
             "ACH Payment ID",
             ACHPaymentList."ACH Payments ID");
 
-        EpaymentSchedule.SetRange("CRM Renewal", false);
+        EpaymentSchedule.SetRange(
+            "CRM Renewal",
+            false);
 
         ActualCount := EpaymentSchedule.Count();
 
@@ -84,6 +88,7 @@ codeunit 90001 "Epayment Schedule Tests"
             ActualCount > 0,
             'E-Payment Schedule should be created for Saturday payment.');
 
+        // ASSERT 5: Verify record exists
         Assert.IsTrue(
             EpaymentSchedule.FindFirst(),
             'E-Payment Schedule record was not found.');
@@ -335,9 +340,29 @@ codeunit 90001 "Epayment Schedule Tests"
     var
         SalonRepublicSetup: Record "Salon Republic Setup";
     begin
-        if not SalonRepublicSetup.Get() then
-            Error('Salon Republic Setup record does not exist.');
+        // Check whether setup exists
+        if not SalonRepublicSetup.Get() then begin
 
+            // Create setup record
+            SalonRepublicSetup.Init();
+
+            // Set mandatory Convenience Fee
+            SalonRepublicSetup.Validate("Convenience Fee", 1.00);
+
+            // Insert setup record
+            SalonRepublicSetup.Insert(true);
+
+        end else begin
+
+            // Update Convenience Fee if it is empty
+            if SalonRepublicSetup."Convenience Fee" = 0 then begin
+                SalonRepublicSetup.Validate("Convenience Fee", 1.00);
+                SalonRepublicSetup.Modify(true);
+            end;
+
+        end;
+
+        // Final validation
         SalonRepublicSetup.TestField("Convenience Fee");
     end;
 }
