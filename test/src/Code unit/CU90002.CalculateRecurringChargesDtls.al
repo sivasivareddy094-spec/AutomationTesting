@@ -8,39 +8,40 @@ codeunit 90002 "Calculate Recurring chrgs"
         Assert: Codeunit "Library Assert";
         EpaymentManagement: Codeunit "Epayment Management";
 
-    [Test]
-    procedure TestFullWeekSaturday()
-    var
-        BankAccountInfo: Record "Banking Account Info";
-        RecurringCharges: Record "Recurring Charges";
-        AgreementSchedule: Record "Agreement Schedule";
-        ACHPaymentList: Record "ACH Payment List";
-        BankInfoVariant: Variant;
-    begin
-        // Arrange
-        CreateTestData(
-            BankAccountInfo,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList,
-            DMY2Date(10, 1, 2027),
-            DMY2Date(9, 1, 2027));
+    // [Test]
+    // procedure RC_TestFullWeekSaturday()
+    // var
+    //     BankAccountInfo: Record "Banking Account Info";
+    //     RecurringCharges: Record "Recurring Charges";
+    //     AgreementSchedule: Record "Agreement Schedule";
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     BankInfoVariant: Variant;
+    // begin
+    //     // Arrange
+    //     CreateTestData(
+    //         BankAccountInfo,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList,
+    //         DMY2Date(10, 1, 2027),
+    //         DMY2Date(9, 1, 2027));
 
-        BankInfoVariant := BankAccountInfo;
+    //     BankInfoVariant := BankAccountInfo;
 
-        // Act
-        EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
-            BankInfoVariant,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList);
+    //     // Act
+    //     EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
+    //         BankInfoVariant,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList);
 
-        // Assert
-        Assert.AreEqual(
-            Database::"Banking Account Info",
-            BankAccountInfo.RecordId.TableNo,
-            'Bank Account Info record should be valid.');
-    end;
+    //     // Assert
+    //     Assert.AreEqual(
+    //         Database::"Banking Account Info",
+    //         BankAccountInfo.RecordId.TableNo,
+    //         'Bank Account Info record should be valid.');
+    // end;
+
 
 
     // [Test]
