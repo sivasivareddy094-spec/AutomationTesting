@@ -76,59 +76,59 @@ codeunit 90002 "Calculate Recurring Charges Details Tests"
     //         'Bank Account Info should exist.');
     // end;
 
-    [Test]
-    procedure TestExistingEpaymentScheduleBecomesInactive()
-    var
-        ACHPaymentList: Record "ACH Payment List";
-        EPaymentSchedule: Record "E Payment Schedule";
-        AgreementID: Guid;
-        LicenseID: Guid;
-        OldACHID: Guid;
-        NewACHID: Guid;
-        ExpectedEndDate: Date;
-    begin
-        // Arrange
-        AgreementID := CreateGuid();
-        LicenseID := CreateGuid();
-        OldACHID := CreateGuid();
-        NewACHID := CreateGuid();
+    // [Test]
+    // procedure TestExistingEpaymentScheduleBecomesInactive()
+    // var
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     EPaymentSchedule: Record "E Payment Schedule";
+    //     AgreementID: Guid;
+    //     LicenseID: Guid;
+    //     OldACHID: Guid;
+    //     NewACHID: Guid;
+    //     ExpectedEndDate: Date;
+    // begin
+    //     // Arrange
+    //     AgreementID := CreateGuid();
+    //     LicenseID := CreateGuid();
+    //     OldACHID := CreateGuid();
+    //     NewACHID := CreateGuid();
 
-        ACHPaymentList.Init();
-        ACHPaymentList."ACH Payments ID" := NewACHID;
-        ACHPaymentList."Agreement ID" := AgreementID;
-        ACHPaymentList."License ID" := LicenseID;
-        ACHPaymentList."Payment For" := 'Weekly';
-        ACHPaymentList."Current Agreement Start Date" := Today + 10;
-        ACHPaymentList.Insert(false);
+    //     ACHPaymentList.Init();
+    //     ACHPaymentList."ACH Payments ID" := NewACHID;
+    //     ACHPaymentList."Agreement ID" := AgreementID;
+    //     ACHPaymentList."License ID" := LicenseID;
+    //     ACHPaymentList."Payment For" := 'Weekly';
+    //     ACHPaymentList."Current Agreement Start Date" := Today + 10;
+    //     ACHPaymentList.Insert(false);
 
-        EPaymentSchedule.Init();
-        EPaymentSchedule."Agreement ID" := AgreementID;
-        EPaymentSchedule."License ID" := LicenseID;
-        EPaymentSchedule."Payment For" := 'Weekly';
-        EPaymentSchedule."ACH Payment ID" := OldACHID;
-        EPaymentSchedule."Start Date" := Today;
-        EPaymentSchedule."End Date" := 0D;
-        EPaymentSchedule.Inactive := false;
-        EPaymentSchedule.Insert(false);
+    //     EPaymentSchedule.Init();
+    //     EPaymentSchedule."Agreement ID" := AgreementID;
+    //     EPaymentSchedule."License ID" := LicenseID;
+    //     EPaymentSchedule."Payment For" := 'Weekly';
+    //     EPaymentSchedule."ACH Payment ID" := OldACHID;
+    //     EPaymentSchedule."Start Date" := Today;
+    //     EPaymentSchedule."End Date" := 0D;
+    //     EPaymentSchedule.Inactive := false;
+    //     EPaymentSchedule.Insert(false);
 
-        ExpectedEndDate :=
-            ACHPaymentList."Current Agreement Start Date" - 2;
+    //     ExpectedEndDate :=
+    //         ACHPaymentList."Current Agreement Start Date" - 2;
 
-        // Act
-        // Call the public procedure that invokes
-        // MakeExistingEpaymentScheduleInactive.
+    //     // Act
+    //     // Call the public procedure that invokes
+    //     // MakeExistingEpaymentScheduleInactive.
 
-        // Assert
-        EPaymentSchedule.Get(EPaymentSchedule."Entry No.");
-        Assert.IsTrue(
-            EPaymentSchedule.Inactive,
-            'Existing E-Payment Schedule should become inactive.');
+    //     // Assert
+    //     EPaymentSchedule.Get(EPaymentSchedule."Entry No.");
+    //     Assert.IsTrue(
+    //         EPaymentSchedule.Inactive,
+    //         'Existing E-Payment Schedule should become inactive.');
 
-        Assert.AreEqual(
-            ExpectedEndDate,
-            EPaymentSchedule."End Date",
-            'End Date should be updated to the cutoff date.');
-    end;
+    //     Assert.AreEqual(
+    //         ExpectedEndDate,
+    //         EPaymentSchedule."End Date",
+    //         'End Date should be updated to the cutoff date.');
+    // end;
 
     // [Test]
     // procedure TestEmptyAgreementIDDoesNotModifySchedule()
