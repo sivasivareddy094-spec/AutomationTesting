@@ -330,4 +330,14 @@ codeunit 90001 "Epayment Schedule Tests"
         BankAccountInfo.Get(BankAccountInfoID);
 
     end;
+
+    local procedure CheckSetup()
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        if not SalonRepublicSetup.Get() then
+            Error('Salon Republic Setup record does not exist.');
+
+        SalonRepublicSetup.TestField("Convenience Fee");
+    end;
 }
