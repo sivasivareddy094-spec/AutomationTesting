@@ -16,7 +16,7 @@ codeunit 90002 "Calculate Recurring chrgs"
         AgreementSchedule: Record "Agreement Schedule";
         ACHPaymentList: Record "ACH Payment List";
         BankInfoVariant: Variant;
-        begins
+    begin
         // Arrange
         CreateTestData(
             BankAccountInfo,
