@@ -353,6 +353,58 @@ codeunit 90002 "Calculate Recurring chrgs"
     //         ActualCount,
     //         'No E-Payment Schedule should be created when Agreement Schedule does not exist.');
     // end;
+    local procedure CreateTestData(
+    var BankAccountInfo: Record "Banking Account Info";
+    var RecurringCharges: Record "Recurring Charges";
+    var AgreementSchedule: Record "Agreement Schedule";
+    var ACHPaymentList: Record "ACH Payment List";
+    PaymentDate: Date;
+    FeeDueDate: Date)
+    var
+        AgreementID: Guid;
+        BankAccountInfoID: Guid;
+    begin
+        AgreementID := CreateGuid();
+        BankAccountInfoID := CreateGuid();
 
+        // 1. Create Banking Account Info
+        BankAccountInfo.Init();
+        BankAccountInfo.sr_bankingaccountinfoId := BankAccountInfoID;
+
+        // Add other mandatory Banking Account Info fields here.
+        BankAccountInfo.Insert(true);
+
+        // 2. Create Recurring Charges
+        RecurringCharges.Init();
+
+        // Add mandatory Recurring Charges fields and
+        // link the record to AgreementID here.
+        RecurringCharges.Insert(true);
+
+        // 3. Create Agreement Schedule
+        AgreementSchedule.Init();
+        AgreementSchedule.sr_agreementid := AgreementID;
+        AgreementSchedule.Sequence := 1;
+        AgreementSchedule.sr_feeduedate := FeeDueDate;
+
+        // CRM Renewal defaults to false.
+        AgreementSchedule.Insert(true);
+
+        // 4. Create ACH Payment List
+        ACHPaymentList.Init();
+        ACHPaymentList."Agreement ID" := AgreementID;
+        ACHPaymentList."ACH Payments ID" := CreateGuid();
+        ACHPaymentList."Bank Account Info ID" := BankAccountInfoID;
+        ACHPaymentList."Current Agreement End Date" := CalcDate('<1Y>', PaymentDate);
+
+        ACHPaymentList.sr_authorizedepaymentstartdate :=
+            CreateDateTime(PaymentDate, 0T);
+
+        // Add other mandatory ACH Payment List fields here.
+        ACHPaymentList.Insert(true);
+
+        // 5. Retrieve inserted records
+        BankAccountInfo.Get(BankAccountInfoID);
+    end;
 
 }

@@ -228,5 +228,89 @@ codeunit 90001 "Epayment Schedule Tests"
     //         'Convenience Fee must be configured.');
     // end;
 
-    // Keep your existing CreateTestData() procedure here.
+    local procedure CreateTestData(
+    var BankAccountInfo: Record "Banking Account Info";
+    var RecurringCharges: Record "Recurring Charges";
+    var AgreementSchedule: Record "Agreement Schedule";
+    var ACHPaymentList: Record "ACH Payment List";
+    PaymentDate: Date;
+    FeeDueDate: Date)
+    var
+        AgreementID: Guid;
+        BankAccountInfoID: Guid;
+        ACHPaymentID: Guid;
+    begin
+        // Generate unique IDs
+        AgreementID := CreateGuid();
+        BankAccountInfoID := CreateGuid();
+        ACHPaymentID := CreateGuid();
+
+        // --------------------------------
+        // 1. Create Banking Account Info
+        // --------------------------------
+
+        BankAccountInfo.Init();
+
+        BankAccountInfo.sr_bankingaccountinfoId := BankAccountInfoID;
+
+        // Add other mandatory fields from Banking Account Info table.
+
+        BankAccountInfo.Insert(true);
+
+        // --------------------------------
+        // 2. Create Recurring Charges
+        // --------------------------------
+
+        RecurringCharges.Init();
+
+        // Set mandatory Recurring Charges fields here.
+        // Set its Agreement ID / relationship as required
+        // by your actual table definition.
+
+        RecurringCharges.Insert(true);
+
+        // --------------------------------
+        // 3. Create Agreement Schedule
+        // --------------------------------
+
+        AgreementSchedule.Init();
+
+        AgreementSchedule.sr_agreementid := AgreementID;
+        AgreementSchedule.Sequence := 1;
+        AgreementSchedule.sr_feeduedate := FeeDueDate;
+
+        AgreementSchedule."CRM Renewal" := false;
+        AgreementSchedule.sr_renewalLADocuSign := false;
+
+        // Add other mandatory Agreement Schedule fields.
+
+        AgreementSchedule.Insert(true);
+
+        // --------------------------------
+        // 4. Create ACH Payment List
+        // --------------------------------
+
+        ACHPaymentList.Init();
+
+        ACHPaymentList."ACH Payments ID" := ACHPaymentID;
+        ACHPaymentList."Agreement ID" := AgreementID;
+        ACHPaymentList."Bank Account Info ID" := BankAccountInfoID;
+
+        ACHPaymentList.sr_authorizedepaymentstartdate :=
+            CreateDateTime(PaymentDate, 0T);
+
+        ACHPaymentList."Current Agreement End Date" :=
+            CalcDate('<1Y>', PaymentDate);
+
+        // Add other mandatory ACH Payment List fields.
+
+        ACHPaymentList.Insert(true);
+
+        // --------------------------------
+        // 5. Retrieve inserted records
+        // --------------------------------
+
+        BankAccountInfo.Get(BankAccountInfoID);
+
+    end;
 }
