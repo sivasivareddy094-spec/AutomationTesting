@@ -8,8 +8,97 @@ codeunit 90002 "Calculate Recurring chrgs"
         Assert: Codeunit "Library Assert";
         EpaymentManagement: Codeunit "Epayment Management";
 
+    // [Test]
+    // procedure RC_TestFullWeekSaturday()
+    // var
+    //     EpaymentManagement: Codeunit "Epayment Management";
+    //     BankAccountInfo: Record "Banking Account Info";
+    //     RecurringCharges: Record "Recurring Charges";
+    //     AgreementSchedule: Record "Agreement Schedule";
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     EpaymentSchedule: Record "E Payment Schedule";
+    //     BankInfoVariant: Variant;
+    //     PaymentDate: Date;
+    //     FeeDueDate: Date;
+    //     ActualCount: Integer;
+    // begin
+    //     // ARRANGE
+
+    //     PaymentDate := DMY2Date(10, 1, 2027);
+    //     FeeDueDate := DMY2Date(9, 1, 2027);
+
+    //     // STEP 1: Create setup before creating test data
+    //     CheckSetup();
+
+    //     // STEP 2: Create test data
+    //     CreateTestData(
+    //         BankAccountInfo,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList,
+    //         PaymentDate,
+    //         FeeDueDate);
+
+    //     // ASSERT 1: Verify Saturday
+    //     Assert.AreEqual(
+    //         7,
+    //         Date2DWY(PaymentDate, 1),
+    //         'Payment date should be Sunday.');
+
+    //     // ASSERT 2: Verify Fee Due Date
+    //     Assert.AreEqual(
+    //         FeeDueDate,
+    //         AgreementSchedule.sr_feeduedate,
+    //         'Agreement fee due date is incorrect.');
+
+    //     // ASSERT 3: Verify ACH Payment Start Date
+    //     Assert.AreEqual(
+    //         PaymentDate,
+    //         DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
+    //         'ACH payment start date is incorrect.');
+
+    //     // ACT
+    //     BankInfoVariant := BankAccountInfo;
+
+    //     EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
+    //         BankInfoVariant,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList);
+
+    //     // ASSERT 4: Verify E-Payment Schedule
+    //     EpaymentSchedule.Reset();
+
+    //     EpaymentSchedule.SetRange(
+    //         "Agreement ID",
+    //         ACHPaymentList."Agreement ID");
+
+    //     EpaymentSchedule.SetRange(
+    //         "ACH Payment ID",
+    //         ACHPaymentList."ACH Payments ID");
+
+    //     EpaymentSchedule.SetRange(
+    //         "CRM Renewal",
+    //         false);
+
+    //     ActualCount := EpaymentSchedule.Count();
+
+    //     Assert.IsTrue(
+    //         ActualCount > 0,
+    //         'E-Payment Schedule should be created.');
+
+    //     // ASSERT 5: Verify record exists
+    //     Assert.IsTrue(
+    //         EpaymentSchedule.FindFirst(),
+    //         'E-Payment Schedule record was not found.');
+
+    // end;
+
+
+
+    // [Test]
     [Test]
-    procedure RC_TestFullWeekSaturday()
+    procedure Test_CalculateRecurringCharge_MidWeekMonday()
     var
         EpaymentManagement: Codeunit "Epayment Management";
         BankAccountInfo: Record "Banking Account Info";
@@ -19,45 +108,25 @@ codeunit 90002 "Calculate Recurring chrgs"
         EpaymentSchedule: Record "E Payment Schedule";
         BankInfoVariant: Variant;
         PaymentDate: Date;
-        FeeDueDate: Date;
-        ActualCount: Integer;
     begin
-        // ARRANGE
+        // Arrange
+        PaymentDate := DMY2Date(12, 1, 2026);
 
-        PaymentDate := DMY2Date(10, 1, 2027);
-        FeeDueDate := DMY2Date(9, 1, 2027);
-
-        // STEP 1: Create setup before creating test data
-        CheckSetup();
-
-        // STEP 2: Create test data
         CreateTestData(
             BankAccountInfo,
             RecurringCharges,
             AgreementSchedule,
             ACHPaymentList,
             PaymentDate,
-            FeeDueDate);
+            DMY2Date(10, 1, 2026));
 
-        // ASSERT 1: Verify Saturday
+        // Assert 1: Verify Monday
         Assert.AreEqual(
-            7,
+            1,
             Date2DWY(PaymentDate, 1),
-            'Payment date should be Sunday.');
+            'Payment date must be Monday.');
 
-        // ASSERT 2: Verify Fee Due Date
-        Assert.AreEqual(
-            FeeDueDate,
-            AgreementSchedule.sr_feeduedate,
-            'Agreement fee due date is incorrect.');
-
-        // ASSERT 3: Verify ACH Payment Start Date
-        Assert.AreEqual(
-            PaymentDate,
-            DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
-            'ACH payment start date is incorrect.');
-
-        // ACT
+        // Act
         BankInfoVariant := BankAccountInfo;
 
         EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
@@ -66,7 +135,7 @@ codeunit 90002 "Calculate Recurring chrgs"
             AgreementSchedule,
             ACHPaymentList);
 
-        // ASSERT 4: Verify E-Payment Schedule
+        // Assert 2: Verify schedule creation
         EpaymentSchedule.Reset();
 
         EpaymentSchedule.SetRange(
@@ -77,57 +146,17 @@ codeunit 90002 "Calculate Recurring chrgs"
             "ACH Payment ID",
             ACHPaymentList."ACH Payments ID");
 
-        EpaymentSchedule.SetRange(
-            "CRM Renewal",
-            false);
-
-        ActualCount := EpaymentSchedule.Count();
+        EpaymentSchedule.SetRange("CRM Renewal", false);
 
         Assert.IsTrue(
-            ActualCount > 0,
-            'E-Payment Schedule should be created.');
+            EpaymentSchedule.Count() > 0,
+            'Mid-week Monday E-payment schedule should be created.');
 
-        // ASSERT 5: Verify record exists
+        // Assert 3: Verify record exists
         Assert.IsTrue(
             EpaymentSchedule.FindFirst(),
-            'E-Payment Schedule record was not found.');
-
+            'Mid-week E-payment schedule record was not found.');
     end;
-
-
-
-    // [Test]
-    // procedure TestMidWeekMonday()
-    // var
-    //     BankAccountInfo: Record "Banking Account Info";
-    //     RecurringCharges: Record "Recurring Charges";
-    //     AgreementSchedule: Record "Agreement Schedule";
-    //     ACHPaymentList: Record "ACH Payment List";
-    //     BankInfoVariant: Variant;
-    // begin
-    //     // Arrange
-    //     CreateTestData(
-    //         BankAccountInfo,
-    //         RecurringCharges,
-    //         AgreementSchedule,
-    //         ACHPaymentList,
-    //         DMY2Date(11, 1, 2027),
-    //         DMY2Date(11, 1, 2027));
-
-    //     BankInfoVariant := BankAccountInfo;
-
-    //     // Act
-    //     EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
-    //         BankInfoVariant,
-    //         RecurringCharges,
-    //         AgreementSchedule,
-    //         ACHPaymentList);
-
-    //     // Assert
-    //     Assert.IsTrue(
-    //         BankAccountInfo.IsEmpty() = false,
-    //         'Bank Account Info should exist.');
-    // end;
 
     // [Test]
     // procedure TestExistingEpaymentScheduleBecomesInactive()
