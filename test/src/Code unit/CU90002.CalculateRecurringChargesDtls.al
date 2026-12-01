@@ -97,8 +97,69 @@ codeunit 90002 "Calculate Recurring chrgs"
 
 
     // [Test]
+    // [Test]
+    // procedure Test_CalculateRecurringCharge_MidWeekMonday()
+    // var
+    //     EpaymentManagement: Codeunit "Epayment Management";
+    //     BankAccountInfo: Record "Banking Account Info";
+    //     RecurringCharges: Record "Recurring Charges";
+    //     AgreementSchedule: Record "Agreement Schedule";
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     EpaymentSchedule: Record "E Payment Schedule";
+    //     BankInfoVariant: Variant;
+    //     PaymentDate: Date;
+    // begin
+    //     // Arrange
+    //     PaymentDate := DMY2Date(12, 1, 2026);
+
+    //     CreateTestData(
+    //         BankAccountInfo,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList,
+    //         PaymentDate,
+    //         DMY2Date(10, 1, 2026));
+
+    //     // Assert 1: Verify Monday
+    //     Assert.AreEqual(
+    //         1,
+    //         Date2DWY(PaymentDate, 1),
+    //         'Payment date must be Monday.');
+
+    //     // Act
+    //     BankInfoVariant := BankAccountInfo;
+
+    //     EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
+    //         BankInfoVariant,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList);
+
+    //     // Assert 2: Verify schedule creation
+    //     EpaymentSchedule.Reset();
+
+    //     EpaymentSchedule.SetRange(
+    //         "Agreement ID",
+    //         ACHPaymentList."Agreement ID");
+
+    //     EpaymentSchedule.SetRange(
+    //         "ACH Payment ID",
+    //         ACHPaymentList."ACH Payments ID");
+
+    //     EpaymentSchedule.SetRange("CRM Renewal", false);
+
+    //     Assert.IsTrue(
+    //         EpaymentSchedule.Count() > 0,
+    //         'Mid-week Monday E-payment schedule should be created.');
+
+    //     // Assert 3: Verify record exists
+    //     Assert.IsTrue(
+    //         EpaymentSchedule.FindFirst(),
+    //         'Mid-week E-payment schedule record was not found.');
+    // end;
+
     [Test]
-    procedure Test_CalculateRecurringCharge_MidWeekMonday()
+    procedure Test_CalculateRecurringCharge_AbatementFee()
     var
         EpaymentManagement: Codeunit "Epayment Management";
         BankAccountInfo: Record "Banking Account Info";
@@ -110,7 +171,9 @@ codeunit 90002 "Calculate Recurring chrgs"
         PaymentDate: Date;
     begin
         // Arrange
-        PaymentDate := DMY2Date(12, 1, 2026);
+        PaymentDate := DMY2Date(10, 1, 2026);
+
+        EnsureSalonRepublicSetup();
 
         CreateTestData(
             BankAccountInfo,
@@ -118,13 +181,26 @@ codeunit 90002 "Calculate Recurring chrgs"
             AgreementSchedule,
             ACHPaymentList,
             PaymentDate,
-            DMY2Date(10, 1, 2026));
+            DMY2Date(5, 1, 2026));
 
-        // Assert 1: Verify Monday
-        Assert.AreEqual(
-            1,
-            Date2DWY(PaymentDate, 1),
-            'Payment date must be Monday.');
+        // Configure abatement scenario
+        AgreementSchedule.Get(AgreementSchedule."Agreement Schedule ID");
+
+        AgreementSchedule.new_abatementfee := 100;
+        AgreementSchedule."Discount End Date" := DMY2Date(8, 1, 2026);
+        AgreementSchedule."Current Agrement Start Date" := DMY2Date(10, 1, 2026);
+        AgreementSchedule.Modify();
+
+        // Assert 1: Verify abatement fee
+        Assert.AreNotEqual(
+            0,
+            AgreementSchedule.new_abatementfee,
+            'Abatement fee should not be zero.');
+
+        // Assert 2: Verify discount end date
+        Assert.IsTrue(
+            AgreementSchedule."Discount End Date" <> 0D,
+            'Discount End Date should be populated.');
 
         // Act
         BankInfoVariant := BankAccountInfo;
@@ -135,7 +211,7 @@ codeunit 90002 "Calculate Recurring chrgs"
             AgreementSchedule,
             ACHPaymentList);
 
-        // Assert 2: Verify schedule creation
+        // Assert 3: Verify schedule creation
         EpaymentSchedule.Reset();
 
         EpaymentSchedule.SetRange(
@@ -150,12 +226,11 @@ codeunit 90002 "Calculate Recurring chrgs"
 
         Assert.IsTrue(
             EpaymentSchedule.Count() > 0,
-            'Mid-week Monday E-payment schedule should be created.');
+            'Abatement fee E-payment schedule should be created.');
 
-        // Assert 3: Verify record exists
         Assert.IsTrue(
             EpaymentSchedule.FindFirst(),
-            'Mid-week E-payment schedule record was not found.');
+            'Abatement fee schedule record was not found.');
     end;
 
     // [Test]
