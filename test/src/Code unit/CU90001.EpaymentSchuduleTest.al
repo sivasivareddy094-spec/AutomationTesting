@@ -10,92 +10,8 @@ codeunit 90001 "Epayment Schedule Tests"
 
     // TEST CASE 1: Full Week - Saturday
     // This test case verifies that when the payment date falls on a Saturday, the ACH payment schedule is generated correctly.
-    [Test]
-    procedure TestFullWeekSaturday()
-    var
-        EpaymentCodeunit: Codeunit "Epayment Management";
-        BankAccountInfo: Record "Banking Account Info";
-        RecurringCharges: Record "Recurring Charges";
-        AgreementSchedule: Record "Agreement Schedule";
-        ACHPaymentList: Record "ACH Payment List";
-        EpaymentSchedule: Record "E Payment Schedule";
-        BankInfoVariant: Variant;
-        PaymentDate: Date;
-        FeeDueDate: Date;
-        ActualCount: Integer;
-    begin
-        // ARRANGE
-        PaymentDate := DMY2Date(10, 1, 2026);
-        FeeDueDate := DMY2Date(5, 1, 2026);
-
-        // Step 1: Create Salon Republic Setup
-        CheckSetup();
-
-        // Step 2: Create test records
-        CreateTestData(
-            BankAccountInfo,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList,
-            PaymentDate,
-            FeeDueDate);
-
-        // ASSERT 1: Verify Saturday
-        Assert.AreEqual(
-            6,
-            Date2DWY(PaymentDate, 1),
-            'Payment date should be Saturday.');
-
-        // ASSERT 2: Verify Fee Due Date
-        Assert.AreEqual(
-            FeeDueDate,
-            AgreementSchedule.sr_feeduedate,
-            'Agreement fee due date is incorrect.');
-
-        // ASSERT 3: Verify ACH Start Date
-        Assert.AreEqual(
-            PaymentDate,
-            DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
-            'ACH payment start date is incorrect.');
-
-        // ACT
-        BankInfoVariant := BankAccountInfo;
-
-        EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
-            BankInfoVariant,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList);
-
-        // ASSERT 4: Verify E-Payment Schedule
-        EpaymentSchedule.Reset();
-
-        EpaymentSchedule.SetRange(
-            "Agreement ID",
-            ACHPaymentList."Agreement ID");
-
-        EpaymentSchedule.SetRange(
-            "ACH Payment ID",
-            ACHPaymentList."ACH Payments ID");
-
-        EpaymentSchedule.SetRange(
-            "CRM Renewal",
-            false);
-
-        ActualCount := EpaymentSchedule.Count();
-
-        Assert.IsTrue(
-            ActualCount > 0,
-            'E-Payment Schedule should be created for Saturday payment.');
-
-        // ASSERT 5: Verify record exists
-        Assert.IsTrue(
-            EpaymentSchedule.FindFirst(),
-            'E-Payment Schedule record was not found.');
-    end;
-
     // [Test]
-    // procedure TestFullWeekMonday()
+    // procedure TestFullWeekSaturday()
     // var
     //     EpaymentCodeunit: Codeunit "Epayment Management";
     //     BankAccountInfo: Record "Banking Account Info";
@@ -109,11 +25,13 @@ codeunit 90001 "Epayment Schedule Tests"
     //     ActualCount: Integer;
     // begin
     //     // ARRANGE
-    //     PaymentDate := DMY2Date(11, 1, 2027);
-    //     FeeDueDate := DMY2Date(9, 1, 2027);
+    //     PaymentDate := DMY2Date(10, 1, 2026);
+    //     FeeDueDate := DMY2Date(5, 1, 2026);
 
+    //     // Step 1: Create Salon Republic Setup
     //     CheckSetup();
 
+    //     // Step 2: Create test records
     //     CreateTestData(
     //         BankAccountInfo,
     //         RecurringCharges,
@@ -122,11 +40,11 @@ codeunit 90001 "Epayment Schedule Tests"
     //         PaymentDate,
     //         FeeDueDate);
 
-    //     // ASSERT 1: Verify Monday
+    //     // ASSERT 1: Verify Saturday
     //     Assert.AreEqual(
-    //         1,
+    //         6,
     //         Date2DWY(PaymentDate, 1),
-    //         'Payment date should be Monday.');
+    //         'Payment date should be Saturday.');
 
     //     // ASSERT 2: Verify Fee Due Date
     //     Assert.AreEqual(
@@ -160,18 +78,100 @@ codeunit 90001 "Epayment Schedule Tests"
     //         "ACH Payment ID",
     //         ACHPaymentList."ACH Payments ID");
 
-    //     EpaymentSchedule.SetRange("CRM Renewal", false);
+    //     EpaymentSchedule.SetRange(
+    //         "CRM Renewal",
+    //         false);
 
     //     ActualCount := EpaymentSchedule.Count();
 
     //     Assert.IsTrue(
     //         ActualCount > 0,
-    //         'E-Payment Schedule should be created for Monday payment.');
+    //         'E-Payment Schedule should be created for Saturday payment.');
 
+    //     // ASSERT 5: Verify record exists
     //     Assert.IsTrue(
     //         EpaymentSchedule.FindFirst(),
     //         'E-Payment Schedule record was not found.');
     // end;
+
+    [Test]
+    procedure TestFullWeekMonday()
+    var
+        EpaymentCodeunit: Codeunit "Epayment Management";
+        BankAccountInfo: Record "Banking Account Info";
+        RecurringCharges: Record "Recurring Charges";
+        AgreementSchedule: Record "Agreement Schedule";
+        ACHPaymentList: Record "ACH Payment List";
+        EpaymentSchedule: Record "E Payment Schedule";
+        BankInfoVariant: Variant;
+        PaymentDate: Date;
+        FeeDueDate: Date;
+        ActualCount: Integer;
+    begin
+        // ARRANGE
+        PaymentDate := DMY2Date(11, 1, 2027);
+        FeeDueDate := DMY2Date(9, 1, 2027);
+
+        CheckSetup();
+
+        CreateTestData(
+            BankAccountInfo,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList,
+            PaymentDate,
+            FeeDueDate);
+
+        // ASSERT 1: Verify Monday
+        Assert.AreEqual(
+            1,
+            Date2DWY(PaymentDate, 1),
+            'Payment date should be Monday.');
+
+        // ASSERT 2: Verify Fee Due Date
+        Assert.AreEqual(
+            FeeDueDate,
+            AgreementSchedule.sr_feeduedate,
+            'Agreement fee due date is incorrect.');
+
+        // ASSERT 3: Verify ACH Start Date
+        Assert.AreEqual(
+            PaymentDate,
+            DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
+            'ACH payment start date is incorrect.');
+
+        // ACT
+        BankInfoVariant := BankAccountInfo;
+
+        EpaymentCodeunit.InsertEpaymentScheduleFromBankInfo(
+            BankInfoVariant,
+            RecurringCharges,
+            AgreementSchedule,
+            ACHPaymentList);
+
+        // ASSERT 4: Verify E-Payment Schedule
+        EpaymentSchedule.Reset();
+
+        EpaymentSchedule.SetRange(
+            "Agreement ID",
+            ACHPaymentList."Agreement ID");
+
+        EpaymentSchedule.SetRange(
+            "ACH Payment ID",
+            ACHPaymentList."ACH Payments ID");
+
+        EpaymentSchedule.SetRange("CRM Renewal", false);
+
+        ActualCount := EpaymentSchedule.Count();
+
+        Assert.IsTrue(
+            ActualCount > 0,
+            'E-Payment Schedule should be created for Monday payment.');
+
+        Assert.IsTrue(
+            EpaymentSchedule.FindFirst(),
+            'E-Payment Schedule record was not found.');
+    end;
 
 
     // // TEST CASE 3: Staggered End Date - Wednesday
