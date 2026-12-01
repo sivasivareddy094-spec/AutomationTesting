@@ -11,35 +11,87 @@ codeunit 90002 "Calculate Recurring chrgs"
     [Test]
     procedure RC_TestFullWeekSaturday()
     var
+        EpaymentManagement: Codeunit "Epayment Management";
         BankAccountInfo: Record "Banking Account Info";
         RecurringCharges: Record "Recurring Charges";
         AgreementSchedule: Record "Agreement Schedule";
         ACHPaymentList: Record "ACH Payment List";
+        EpaymentSchedule: Record "E Payment Schedule";
         BankInfoVariant: Variant;
+        PaymentDate: Date;
+        FeeDueDate: Date;
+        ActualCount: Integer;
     begin
-        // Arrange
+        // ARRANGE
+
+        PaymentDate := DMY2Date(10, 1, 2027);
+        FeeDueDate := DMY2Date(9, 1, 2027);
+
+        // STEP 1: Create setup before creating test data
+        CheckSetup();
+
+        // STEP 2: Create test data
         CreateTestData(
             BankAccountInfo,
             RecurringCharges,
             AgreementSchedule,
             ACHPaymentList,
-            DMY2Date(10, 1, 2027),
-            DMY2Date(9, 1, 2027));
+            PaymentDate,
+            FeeDueDate);
 
+        // ASSERT 1: Verify Saturday
+        Assert.AreEqual(
+            7,
+            Date2DWY(PaymentDate, 1),
+            'Payment date should be Sunday.');
+
+        // ASSERT 2: Verify Fee Due Date
+        Assert.AreEqual(
+            FeeDueDate,
+            AgreementSchedule.sr_feeduedate,
+            'Agreement fee due date is incorrect.');
+
+        // ASSERT 3: Verify ACH Payment Start Date
+        Assert.AreEqual(
+            PaymentDate,
+            DT2Date(ACHPaymentList.sr_authorizedepaymentstartdate),
+            'ACH payment start date is incorrect.');
+
+        // ACT
         BankInfoVariant := BankAccountInfo;
 
-        // Act
         EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
             BankInfoVariant,
             RecurringCharges,
             AgreementSchedule,
             ACHPaymentList);
 
-        // Assert
-        Assert.AreEqual(
-            Database::"Banking Account Info",
-            BankAccountInfo.RecordId.TableNo,
-            'Bank Account Info record should be valid.');
+        // ASSERT 4: Verify E-Payment Schedule
+        EpaymentSchedule.Reset();
+
+        EpaymentSchedule.SetRange(
+            "Agreement ID",
+            ACHPaymentList."Agreement ID");
+
+        EpaymentSchedule.SetRange(
+            "ACH Payment ID",
+            ACHPaymentList."ACH Payments ID");
+
+        EpaymentSchedule.SetRange(
+            "CRM Renewal",
+            false);
+
+        ActualCount := EpaymentSchedule.Count();
+
+        Assert.IsTrue(
+            ActualCount > 0,
+            'E-Payment Schedule should be created.');
+
+        // ASSERT 5: Verify record exists
+        Assert.IsTrue(
+            EpaymentSchedule.FindFirst(),
+            'E-Payment Schedule record was not found.');
+
     end;
 
 
@@ -365,6 +417,7 @@ codeunit 90002 "Calculate Recurring chrgs"
         AgreementID: Guid;
         BankAccountInfoID: Guid;
     begin
+        CheckSetup();
         AgreementID := CreateGuid();
         BankAccountInfoID := CreateGuid();
 
@@ -408,4 +461,32 @@ codeunit 90002 "Calculate Recurring chrgs"
         BankAccountInfo.Get(BankAccountInfoID);
     end;
 
+    local procedure CheckSetup()
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        // Check whether setup already exists
+        if not SalonRepublicSetup.Get() then begin
+
+            // Initialize setup
+            SalonRepublicSetup.Init();
+
+            // Set mandatory Convenience Fee
+            SalonRepublicSetup.Validate("Convenience Fee", 1.00);
+
+            // Insert setup
+            SalonRepublicSetup.Insert(true);
+
+        end else begin
+
+            // Ensure Convenience Fee is available
+            if SalonRepublicSetup."Convenience Fee" = 0 then begin
+                SalonRepublicSetup.Validate("Convenience Fee", 1.00);
+                SalonRepublicSetup.Modify(true);
+            end;
+
+        end;
+
+        SalonRepublicSetup.TestField("Convenience Fee");
+    end;
 }
