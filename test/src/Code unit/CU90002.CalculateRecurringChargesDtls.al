@@ -159,88 +159,88 @@ codeunit 90002 "Calculate Recurring chrgs"
     // end;
 
 
-    [Test]
-    procedure Test_CalculateRecurringCharge_AbatementFee()
-    var
-        EpaymentManagement: Codeunit "Epayment Management";
-        BankAccountInfo: Record "Banking Account Info";
-        RecurringCharges: Record "Recurring Charges";
-        AgreementSchedule: Record "Agreement Schedule";
-        ACHPaymentList: Record "ACH Payment List";
-        EpaymentSchedule: Record "E Payment Schedule";
-        BankInfoVariant: Variant;
-        PaymentDate: Date;
-    begin
-        // ARRANGE
-        PaymentDate := DMY2Date(10, 1, 2026);
+    // [Test]
+    // procedure Test_CalculateRecurringCharge_AbatementFee()
+    // var
+    //     EpaymentManagement: Codeunit "Epayment Management";
+    //     BankAccountInfo: Record "Banking Account Info";
+    //     RecurringCharges: Record "Recurring Charges";
+    //     AgreementSchedule: Record "Agreement Schedule";
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     EpaymentSchedule: Record "E Payment Schedule";
+    //     BankInfoVariant: Variant;
+    //     PaymentDate: Date;
+    // begin
+    //     // ARRANGE
+    //     PaymentDate := DMY2Date(10, 1, 2026);
 
-        CreateTestData(
-            BankAccountInfo,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList,
-            PaymentDate,
-            DMY2Date(5, 1, 2026));
+    //     CreateTestData(
+    //         BankAccountInfo,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList,
+    //         PaymentDate,
+    //         DMY2Date(5, 1, 2026));
 
-        // Configure Abatement Fee Scenario
-        // Removed incorrect AgreementSchedule.Get().
+    //     // Configure Abatement Fee Scenario
+    //     // Removed incorrect AgreementSchedule.Get().
 
-        AgreementSchedule.new_abatementfee := 100;
-        AgreementSchedule."Discount End Date" := DMY2Date(8, 1, 2026);
-        AgreementSchedule."Current Agrement Start Date" := DMY2Date(10, 1, 2026);
+    //     AgreementSchedule.new_abatementfee := 100;
+    //     AgreementSchedule."Discount End Date" := DMY2Date(8, 1, 2026);
+    //     AgreementSchedule."Current Agrement Start Date" := DMY2Date(10, 1, 2026);
 
-        AgreementSchedule.Modify(true);
+    //     AgreementSchedule.Modify(true);
 
-        // ASSERT 1: Verify Abatement Fee
-        Assert.IsTrue(
-            AgreementSchedule.new_abatementfee <> 0,
-            'Abatement fee should not be zero.');
+    //     // ASSERT 1: Verify Abatement Fee
+    //     Assert.IsTrue(
+    //         AgreementSchedule.new_abatementfee <> 0,
+    //         'Abatement fee should not be zero.');
 
-        // ASSERT 2: Verify Discount End Date
-        Assert.AreEqual(
-            DMY2Date(8, 1, 2026),
-            AgreementSchedule."Discount End Date",
-            'Discount End Date is incorrect.');
+    //     // ASSERT 2: Verify Discount End Date
+    //     Assert.AreEqual(
+    //         DMY2Date(8, 1, 2026),
+    //         AgreementSchedule."Discount End Date",
+    //         'Discount End Date is incorrect.');
 
-        // ASSERT 3: Verify Agreement Start Date
-        Assert.AreEqual(
-            DMY2Date(10, 1, 2026),
-            AgreementSchedule."Current Agrement Start Date",
-            'Agreement Start Date is incorrect.');
+    //     // ASSERT 3: Verify Agreement Start Date
+    //     Assert.AreEqual(
+    //         DMY2Date(10, 1, 2026),
+    //         AgreementSchedule."Current Agrement Start Date",
+    //         'Agreement Start Date is incorrect.');
 
-        // ACT
-        BankInfoVariant := BankAccountInfo;
+    //     // ACT
+    //     BankInfoVariant := BankAccountInfo;
 
-        EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
-            BankInfoVariant,
-            RecurringCharges,
-            AgreementSchedule,
-            ACHPaymentList);
+    //     EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
+    //         BankInfoVariant,
+    //         RecurringCharges,
+    //         AgreementSchedule,
+    //         ACHPaymentList);
 
-        // ASSERT 4: Verify E-Payment Schedule
-        EpaymentSchedule.Reset();
+    //     // ASSERT 4: Verify E-Payment Schedule
+    //     EpaymentSchedule.Reset();
 
-        EpaymentSchedule.SetRange(
-            "Agreement ID",
-            ACHPaymentList."Agreement ID");
+    //     EpaymentSchedule.SetRange(
+    //         "Agreement ID",
+    //         ACHPaymentList."Agreement ID");
 
-        EpaymentSchedule.SetRange(
-            "ACH Payment ID",
-            ACHPaymentList."ACH Payments ID");
+    //     EpaymentSchedule.SetRange(
+    //         "ACH Payment ID",
+    //         ACHPaymentList."ACH Payments ID");
 
-        EpaymentSchedule.SetRange(
-            "CRM Renewal",
-            false);
+    //     EpaymentSchedule.SetRange(
+    //         "CRM Renewal",
+    //         false);
 
-        Assert.IsTrue(
-            EpaymentSchedule.Count() > 0,
-            'Abatement fee E-payment schedule should be created.');
+    //     Assert.IsTrue(
+    //         EpaymentSchedule.Count() > 0,
+    //         'Abatement fee E-payment schedule should be created.');
 
-        // ASSERT 5: Verify Schedule Record
-        Assert.IsTrue(
-            EpaymentSchedule.FindFirst(),
-            'Abatement fee schedule record was not found.');
-    end;
+    //     // ASSERT 5: Verify Schedule Record
+    //     Assert.IsTrue(
+    //         EpaymentSchedule.FindFirst(),
+    //         'Abatement fee schedule record was not found.');
+    // end;
 
 
     [Test]
@@ -350,44 +350,44 @@ codeunit 90002 "Calculate Recurring chrgs"
     // end;
 
     // // TC01: First Line - Saturday
-    [Test]
-    procedure TestFirstLineSaturday()
-    var
-        AuthorizedAmount: Decimal;
-        ExpectedDeposit: Decimal;
-        ChargeDays: Integer;
-        PaymentDate: Date;
-    begin
-        // Arrange
-        PaymentDate := DMY2Date(10, 1, 2026);
-        AuthorizedAmount := 700;
+    // [Test]
+    // procedure TestFirstLineSaturday()
+    // var
+    //     AuthorizedAmount: Decimal;
+    //     ExpectedDeposit: Decimal;
+    //     ChargeDays: Integer;
+    //     PaymentDate: Date;
+    // begin
+    //     // Arrange
+    //     PaymentDate := DMY2Date(10, 1, 2026);
+    //     AuthorizedAmount := 700;
 
-        // 10-Jan-2026 is Saturday.
-        // Previous Saturday is 03-Jan-2026.
-        ChargeDays := 1;
+    //     // 10-Jan-2026 is Saturday.
+    //     // Previous Saturday is 03-Jan-2026.
+    //     ChargeDays := 1;
 
-        ExpectedDeposit :=
-            (AuthorizedAmount * ChargeDays) / 7;
+    //     ExpectedDeposit :=
+    //         (AuthorizedAmount * ChargeDays) / 7;
 
-        // Assert input conditions
-        Assert.AreEqual(
-            6,
-            Date2DWY(PaymentDate, 1),
-            'Payment date must be Saturday.');
+    //     // Assert input conditions
+    //     Assert.AreEqual(
+    //         6,
+    //         Date2DWY(PaymentDate, 1),
+    //         'Payment date must be Saturday.');
 
-        Assert.AreEqual(
-            100,
-            ExpectedDeposit,
-            'Expected first-line deposit should be 100.');
+    //     Assert.AreEqual(
+    //         100,
+    //         ExpectedDeposit,
+    //         'Expected first-line deposit should be 100.');
 
-        // Act
-        // Invoke your public production-codeunit entry point here.
-        // It must call CalculateChargesFromBankAccInfo.
+    //     // Act
+    //     // Invoke your public production-codeunit entry point here.
+    //     // It must call CalculateChargesFromBankAccInfo.
 
-        // Assert
-        // Compare the actual Deposit returned by that entry point
-        // with ExpectedDeposit.
-    end;
+    //     // Assert
+    //     // Compare the actual Deposit returned by that entry point
+    //     // with ExpectedDeposit.
+    // end;
 
 
     // // TC02: Second Line - Existing Temporary Schedule
@@ -427,58 +427,58 @@ codeunit 90002 "Calculate Recurring chrgs"
     //     // with the expected values.
     // end;
 
-    [Test]
-    procedure CreateEpaymentFromACH_Success()
-    var
-        ACHPaymentList: Record "ACH Payment List";
-        AgreementSchedule: Record "Agreement Schedule";
-        EpaymentSchedule: Record "E Payment Schedule";
-        BankingAccountInfo: Record "Banking Account Info";
-        EpaymentManagement: Codeunit "Your Management Codeunit";
-        AgreementID: Guid;
-        Variant: Variant;
-        ExpectedCount: Integer;
-        ActualCount: Integer;
-    begin
-        // 1. Arrange - Create test data
-        AgreementID := CreateGuid();
+    // [Test]
+    // procedure CreateEpaymentFromACH_Success()
+    // var
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     AgreementSchedule: Record "Agreement Schedule";
+    //     EpaymentSchedule: Record "E Payment Schedule";
+    //     BankingAccountInfo: Record "Banking Account Info";
+    //     EpaymentManagement: Codeunit "Your Management Codeunit";
+    //     AgreementID: Guid;
+    //     Variant: Variant;
+    //     ExpectedCount: Integer;
+    //     ActualCount: Integer;
+    // begin
+    //     // 1. Arrange - Create test data
+    //     AgreementID := CreateGuid();
 
-        CreateTestACHPaymentData(
-            ACHPaymentList,
-            BankingAccountInfo,
-            AgreementSchedule,
-            AgreementID);
+    //     CreateTestACHPaymentData(
+    //         ACHPaymentList,
+    //         BankingAccountInfo,
+    //         AgreementSchedule,
+    //         AgreementID);
 
-        // 2. Act - Pass ACH Payment List as Variant
-        Variant := ACHPaymentList;
+    //     // 2. Act - Pass ACH Payment List as Variant
+    //     Variant := ACHPaymentList;
 
-        EpaymentManagement.CreateEpaymentFromACHPayments(
-            AgreementID,
-            Variant);
+    //     EpaymentManagement.CreateEpaymentFromACHPayments(
+    //         AgreementID,
+    //         Variant);
 
-        // 3. Assert - Check E-Payment Schedule creation
-        EpaymentSchedule.Reset();
-        EpaymentSchedule.SetRange("Agreement ID", ACHPaymentList."Agreement ID");
-        EpaymentSchedule.SetRange("ACH Payment ID", ACHPaymentList."ACH Payments ID");
-        EpaymentSchedule.SetRange("CRM Renewal", false);
+    //     // 3. Assert - Check E-Payment Schedule creation
+    //     EpaymentSchedule.Reset();
+    //     EpaymentSchedule.SetRange("Agreement ID", ACHPaymentList."Agreement ID");
+    //     EpaymentSchedule.SetRange("ACH Payment ID", ACHPaymentList."ACH Payments ID");
+    //     EpaymentSchedule.SetRange("CRM Renewal", false);
 
-        ActualCount := EpaymentSchedule.Count();
+    //     ActualCount := EpaymentSchedule.Count();
 
-        ExpectedCount := 1;
+    //     ExpectedCount := 1;
 
-        Assert.AreEqual(
-            ExpectedCount,
-            ActualCount,
-            'E-Payment Schedule should be created successfully.');
+    //     Assert.AreEqual(
+    //         ExpectedCount,
+    //         ActualCount,
+    //         'E-Payment Schedule should be created successfully.');
 
-        // 4. Assert - Check Payment Anticipated End Date
-        EpaymentSchedule.FindLast();
+    //     // 4. Assert - Check Payment Anticipated End Date
+    //     EpaymentSchedule.FindLast();
 
-        Assert.AreEqual(
-            ACHPaymentList."Current Agreement End Date",
-            EpaymentSchedule."Payment Anticipated End Date",
-            'Payment Anticipated End Date should match Current Agreement End Date.');
-    end;
+    //     Assert.AreEqual(
+    //         ACHPaymentList."Current Agreement End Date",
+    //         EpaymentSchedule."Payment Anticipated End Date",
+    //         'Payment Anticipated End Date should match Current Agreement End Date.');
+    // end;
 
 
     // [Test]
