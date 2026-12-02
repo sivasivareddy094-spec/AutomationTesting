@@ -174,8 +174,6 @@ codeunit 90002 "Calculate Recurring chrgs"
         // ARRANGE
         PaymentDate := DMY2Date(10, 1, 2026);
 
-        EnsureSalonRepublicSetup();
-
         CreateTestData(
             BankAccountInfo,
             RecurringCharges,
