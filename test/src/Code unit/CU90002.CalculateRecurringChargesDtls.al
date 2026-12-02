@@ -158,6 +158,7 @@ codeunit 90002 "Calculate Recurring chrgs"
     //         'Mid-week E-payment schedule record was not found.');
     // end;
 
+
     [Test]
     procedure Test_CalculateRecurringCharge_AbatementFee()
     var
@@ -170,8 +171,10 @@ codeunit 90002 "Calculate Recurring chrgs"
         BankInfoVariant: Variant;
         PaymentDate: Date;
     begin
-        // Arrange
+        // ARRANGE
         PaymentDate := DMY2Date(10, 1, 2026);
+
+        EnsureSalonRepublicSetup();
 
         CreateTestData(
             BankAccountInfo,
@@ -181,26 +184,33 @@ codeunit 90002 "Calculate Recurring chrgs"
             PaymentDate,
             DMY2Date(5, 1, 2026));
 
-        // Configure abatement scenario
-        AgreementSchedule.Get(AgreementSchedule."Agreement Schedule ID");
+        // Configure Abatement Fee Scenario
+        // Removed incorrect AgreementSchedule.Get().
 
         AgreementSchedule.new_abatementfee := 100;
         AgreementSchedule."Discount End Date" := DMY2Date(8, 1, 2026);
         AgreementSchedule."Current Agrement Start Date" := DMY2Date(10, 1, 2026);
-        AgreementSchedule.Modify();
 
-        // Assert 1: Verify abatement fee
-        Assert.AreNotEqual(
-            0,
-            AgreementSchedule.new_abatementfee,
+        AgreementSchedule.Modify(true);
+
+        // ASSERT 1: Verify Abatement Fee
+        Assert.IsTrue(
+            AgreementSchedule.new_abatementfee <> 0,
             'Abatement fee should not be zero.');
 
-        // Assert 2: Verify discount end date
-        Assert.IsTrue(
-            AgreementSchedule."Discount End Date" <> 0D,
-            'Discount End Date should be populated.');
+        // ASSERT 2: Verify Discount End Date
+        Assert.AreEqual(
+            DMY2Date(8, 1, 2026),
+            AgreementSchedule."Discount End Date",
+            'Discount End Date is incorrect.');
 
-        // Act
+        // ASSERT 3: Verify Agreement Start Date
+        Assert.AreEqual(
+            DMY2Date(10, 1, 2026),
+            AgreementSchedule."Current Agrement Start Date",
+            'Agreement Start Date is incorrect.');
+
+        // ACT
         BankInfoVariant := BankAccountInfo;
 
         EpaymentManagement.InsertEpaymentScheduleFromBankInfo(
@@ -209,7 +219,7 @@ codeunit 90002 "Calculate Recurring chrgs"
             AgreementSchedule,
             ACHPaymentList);
 
-        // Assert 3: Verify schedule creation
+        // ASSERT 4: Verify E-Payment Schedule
         EpaymentSchedule.Reset();
 
         EpaymentSchedule.SetRange(
@@ -220,16 +230,20 @@ codeunit 90002 "Calculate Recurring chrgs"
             "ACH Payment ID",
             ACHPaymentList."ACH Payments ID");
 
-        EpaymentSchedule.SetRange("CRM Renewal", false);
+        EpaymentSchedule.SetRange(
+            "CRM Renewal",
+            false);
 
         Assert.IsTrue(
             EpaymentSchedule.Count() > 0,
             'Abatement fee E-payment schedule should be created.');
 
+        // ASSERT 5: Verify Schedule Record
         Assert.IsTrue(
             EpaymentSchedule.FindFirst(),
             'Abatement fee schedule record was not found.');
     end;
+
 
     // [Test]
     // procedure TestExistingEpaymentScheduleBecomesInactive()
