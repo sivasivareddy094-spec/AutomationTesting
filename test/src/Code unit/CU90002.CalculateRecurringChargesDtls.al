@@ -352,44 +352,44 @@ codeunit 90002 "Calculate Recurring chrgs"
     // end;
 
     // // TC01: First Line - Saturday
-    // [Test]
-    // procedure TestFirstLineSaturday()
-    // var
-    //     AuthorizedAmount: Decimal;
-    //     ExpectedDeposit: Decimal;
-    //     ChargeDays: Integer;
-    //     PaymentDate: Date;
-    // begin
-    //     // Arrange
-    //     PaymentDate := DMY2Date(10, 1, 2026);
-    //     AuthorizedAmount := 700;
+    [Test]
+    procedure TestFirstLineSaturday()
+    var
+        AuthorizedAmount: Decimal;
+        ExpectedDeposit: Decimal;
+        ChargeDays: Integer;
+        PaymentDate: Date;
+    begin
+        // Arrange
+        PaymentDate := DMY2Date(10, 1, 2026);
+        AuthorizedAmount := 700;
 
-    //     // 10-Jan-2026 is Saturday.
-    //     // Previous Saturday is 03-Jan-2026.
-    //     ChargeDays := 1;
+        // 10-Jan-2026 is Saturday.
+        // Previous Saturday is 03-Jan-2026.
+        ChargeDays := 1;
 
-    //     ExpectedDeposit :=
-    //         (AuthorizedAmount * ChargeDays) / 7;
+        ExpectedDeposit :=
+            (AuthorizedAmount * ChargeDays) / 7;
 
-    //     // Assert input conditions
-    //     Assert.AreEqual(
-    //         6,
-    //         Date2DWY(PaymentDate, 1),
-    //         'Payment date must be Saturday.');
+        // Assert input conditions
+        Assert.AreEqual(
+            6,
+            Date2DWY(PaymentDate, 1),
+            'Payment date must be Saturday.');
 
-    //     Assert.AreEqual(
-    //         100,
-    //         ExpectedDeposit,
-    //         'Expected first-line deposit should be 100.');
+        Assert.AreEqual(
+            100,
+            ExpectedDeposit,
+            'Expected first-line deposit should be 100.');
 
-    //     // Act
-    //     // Invoke your public production-codeunit entry point here.
-    //     // It must call CalculateChargesFromBankAccInfo.
+        // Act
+        // Invoke your public production-codeunit entry point here.
+        // It must call CalculateChargesFromBankAccInfo.
 
-    //     // Assert
-    //     // Compare the actual Deposit returned by that entry point
-    //     // with ExpectedDeposit.
-    // end;
+        // Assert
+        // Compare the actual Deposit returned by that entry point
+        // with ExpectedDeposit.
+    end;
 
 
     // // TC02: Second Line - Existing Temporary Schedule
