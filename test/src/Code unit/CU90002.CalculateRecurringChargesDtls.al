@@ -243,6 +243,7 @@ codeunit 90002 "Calculate Recurring chrgs"
     // end;
 
 
+
     [Test]
     procedure TestExistingEpaymentScheduleBecomesInactive()
     var
@@ -253,21 +254,20 @@ codeunit 90002 "Calculate Recurring chrgs"
         OldACHID: Guid;
         NewACHID: Guid;
         ExpectedEndDate: Date;
+        OldEntryNo: Integer;
     begin
-        // Arrange
+        // ARRANGE
+
+        // 1. Create setup BEFORE inserting test records
+        CheckSetup1();
+
+        // 2. Generate test GUIDs
         AgreementID := CreateGuid();
         LicenseID := CreateGuid();
         OldACHID := CreateGuid();
         NewACHID := CreateGuid();
 
-        ACHPaymentList.Init();
-        ACHPaymentList."ACH Payments ID" := NewACHID;
-        ACHPaymentList."Agreement ID" := AgreementID;
-        ACHPaymentList."License ID" := LicenseID;
-        ACHPaymentList."Payment For" := 'Weekly';
-        ACHPaymentList."Current Agreement Start Date" := Today + 10;
-        ACHPaymentList.Insert(false);
-
+        // 3. Create existing E-Payment Schedule
         EPaymentSchedule.Init();
         EPaymentSchedule."Agreement ID" := AgreementID;
         EPaymentSchedule."License ID" := LicenseID;
@@ -278,24 +278,52 @@ codeunit 90002 "Calculate Recurring chrgs"
         EPaymentSchedule.Inactive := false;
         EPaymentSchedule.Insert(false);
 
+        OldEntryNo := EPaymentSchedule."Entry No.";
+
+        // 4. Create new ACH Payment List
+        ACHPaymentList.Init();
+        ACHPaymentList."ACH Payments ID" := NewACHID;
+        ACHPaymentList."Agreement ID" := AgreementID;
+        ACHPaymentList."License ID" := LicenseID;
+        ACHPaymentList."Payment For" := 'Weekly';
+        ACHPaymentList."Current Agreement Start Date" := Today + 10;
+
         ExpectedEndDate :=
             ACHPaymentList."Current Agreement Start Date" - 2;
 
-        // Act
-        // Call the public procedure that invokes
-        // MakeExistingEpaymentScheduleInactive.
+        // Insert(true) executes OnInsert and related subscribers
+        ACHPaymentList.Insert(true);
 
-        // Assert
-        EPaymentSchedule.Get(EPaymentSchedule."Entry No.");
+        // ASSERT 1: Verify setup exists
+        Assert.IsTrue(
+            SalonSetupExists(),
+            'Salon Republic Setup should exist.');
+
+        // ASSERT 2: Verify existing schedule exists
+        EPaymentSchedule.Reset();
+
+        Assert.IsTrue(
+            EPaymentSchedule.Get(OldEntryNo),
+            'Existing E-Payment Schedule should exist.');
+
+        // ASSERT 3: Verify schedule becomes inactive
         Assert.IsTrue(
             EPaymentSchedule.Inactive,
             'Existing E-Payment Schedule should become inactive.');
 
+        // ASSERT 4: Verify End Date
         Assert.AreEqual(
             ExpectedEndDate,
             EPaymentSchedule."End Date",
             'End Date should be updated to the cutoff date.');
+
+        // ASSERT 5: Verify old ACH Payment ID
+        Assert.AreEqual(
+            OldACHID,
+            EPaymentSchedule."ACH Payment ID",
+            'Existing schedule should retain its original ACH Payment ID.');
     end;
+
 
     // [Test]
     // procedure TestEmptyAgreementIDDoesNotModifySchedule()
@@ -603,4 +631,42 @@ codeunit 90002 "Calculate Recurring chrgs"
 
         SalonRepublicSetup.TestField("Convenience Fee");
     end;
+
+
+    local procedure CheckSetup1()
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        // Check whether setup exists
+        if not SalonRepublicSetup.Get() then begin
+            SalonRepublicSetup.Init();
+
+            // Initialize the singleton primary key
+            SalonRepublicSetup."Primary Key" := '';
+
+            // Set mandatory convenience fee
+            SalonRepublicSetup.Validate("Convenience Fee", 1.00);
+
+            // Insert without running additional triggers
+            SalonRepublicSetup.Insert(false);
+        end else begin
+            // Ensure convenience fee is populated
+            if SalonRepublicSetup."Convenience Fee" = 0 then begin
+                SalonRepublicSetup.Validate("Convenience Fee", 1.00);
+                SalonRepublicSetup.Modify(false);
+            end;
+        end;
+
+        // Final validation
+        SalonRepublicSetup.Get();
+        SalonRepublicSetup.TestField("Convenience Fee");
+    end;
+
+    local procedure SalonSetupExists(): Boolean
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        exit(SalonRepublicSetup.Get());
+    end;
+
 }
