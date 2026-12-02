@@ -429,58 +429,58 @@ codeunit 90002 "Calculate Recurring chrgs"
     //     // with the expected values.
     // end;
 
-    // [Test]
-    // procedure CreateEpaymentFromACH_Success()
-    // var
-    //     ACHPaymentList: Record "ACH Payment List";
-    //     AgreementSchedule: Record "Agreement Schedule";
-    //     EpaymentSchedule: Record "E Payment Schedule";
-    //     BankingAccountInfo: Record "Banking Account Info";
-    //     EpaymentManagement: Codeunit "Your Management Codeunit";
-    //     AgreementID: Guid;
-    //     Variant: Variant;
-    //     ExpectedCount: Integer;
-    //     ActualCount: Integer;
-    // begin
-    //     // 1. Arrange - Create test data
-    //     AgreementID := CreateGuid();
+    [Test]
+    procedure CreateEpaymentFromACH_Success()
+    var
+        ACHPaymentList: Record "ACH Payment List";
+        AgreementSchedule: Record "Agreement Schedule";
+        EpaymentSchedule: Record "E Payment Schedule";
+        BankingAccountInfo: Record "Banking Account Info";
+        EpaymentManagement: Codeunit "Your Management Codeunit";
+        AgreementID: Guid;
+        Variant: Variant;
+        ExpectedCount: Integer;
+        ActualCount: Integer;
+    begin
+        // 1. Arrange - Create test data
+        AgreementID := CreateGuid();
 
-    //     CreateTestACHPaymentData(
-    //         ACHPaymentList,
-    //         BankingAccountInfo,
-    //         AgreementSchedule,
-    //         AgreementID);
+        CreateTestACHPaymentData(
+            ACHPaymentList,
+            BankingAccountInfo,
+            AgreementSchedule,
+            AgreementID);
 
-    //     // 2. Act - Pass ACH Payment List as Variant
-    //     Variant := ACHPaymentList;
+        // 2. Act - Pass ACH Payment List as Variant
+        Variant := ACHPaymentList;
 
-    //     EpaymentManagement.CreateEpaymentFromACHPayments(
-    //         AgreementID,
-    //         Variant);
+        EpaymentManagement.CreateEpaymentFromACHPayments(
+            AgreementID,
+            Variant);
 
-    //     // 3. Assert - Check E-Payment Schedule creation
-    //     EpaymentSchedule.Reset();
-    //     EpaymentSchedule.SetRange("Agreement ID", ACHPaymentList."Agreement ID");
-    //     EpaymentSchedule.SetRange("ACH Payment ID", ACHPaymentList."ACH Payments ID");
-    //     EpaymentSchedule.SetRange("CRM Renewal", false);
+        // 3. Assert - Check E-Payment Schedule creation
+        EpaymentSchedule.Reset();
+        EpaymentSchedule.SetRange("Agreement ID", ACHPaymentList."Agreement ID");
+        EpaymentSchedule.SetRange("ACH Payment ID", ACHPaymentList."ACH Payments ID");
+        EpaymentSchedule.SetRange("CRM Renewal", false);
 
-    //     ActualCount := EpaymentSchedule.Count();
+        ActualCount := EpaymentSchedule.Count();
 
-    //     ExpectedCount := 1;
+        ExpectedCount := 1;
 
-    //     Assert.AreEqual(
-    //         ExpectedCount,
-    //         ActualCount,
-    //         'E-Payment Schedule should be created successfully.');
+        Assert.AreEqual(
+            ExpectedCount,
+            ActualCount,
+            'E-Payment Schedule should be created successfully.');
 
-    //     // 4. Assert - Check Payment Anticipated End Date
-    //     EpaymentSchedule.FindLast();
+        // 4. Assert - Check Payment Anticipated End Date
+        EpaymentSchedule.FindLast();
 
-    //     Assert.AreEqual(
-    //         ACHPaymentList."Current Agreement End Date",
-    //         EpaymentSchedule."Payment Anticipated End Date",
-    //         'Payment Anticipated End Date should match Current Agreement End Date.');
-    // end;
+        Assert.AreEqual(
+            ACHPaymentList."Current Agreement End Date",
+            EpaymentSchedule."Payment Anticipated End Date",
+            'Payment Anticipated End Date should match Current Agreement End Date.');
+    end;
 
 
     // [Test]
