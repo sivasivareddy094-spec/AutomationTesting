@@ -1,4 +1,4 @@
-codeunit 90000 "Discount Calculation Tests"
+codeunit 90000 "Recurring charges Tests"
 {
     Subtype = Test;
 
