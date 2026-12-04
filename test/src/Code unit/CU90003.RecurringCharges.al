@@ -63,6 +63,7 @@ codeunit 90003 "Recurring charges Tests"
 
 
 
+
     [Test]
     procedure Test_UpdateRecurringCharge_Monthly()
     var
@@ -121,7 +122,9 @@ codeunit 90003 "Recurring charges Tests"
             StartDate,
             RecurringCharge."Start Date",
             'Start Date should remain unchanged.');
+
     end;
+
 
 
 
