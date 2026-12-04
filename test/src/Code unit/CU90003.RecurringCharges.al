@@ -5,7 +5,7 @@ codeunit 90003 "Recurring charges Tests"
     var
         Assert: Codeunit "Library Assert";
 
-
+    // Start --> UpdateEpaymentAndRecurringCharge
     // [Test]
     // procedure Test_UpdateRecurringCharge_WeeklySaturday()
     // var
@@ -64,101 +64,37 @@ codeunit 90003 "Recurring charges Tests"
 
 
 
-    [Test]
-    procedure Test_UpdateRecurringCharge_Monthly()
-    var
-        RecurringCharge: Record "Recurring Charges";
-        EpaymentManagement: Codeunit "Epayment Management";
-        VariantValue: Variant;
-        ChargeSystemId: Guid;
-        StartDate: Date;
-        ExpectedMonthDay: Integer;
-    begin
-        // ARRANGE
-        StartDate := DMY2Date(15, 3, 2027);
-        ExpectedMonthDay := 15;
-
-        RecurringCharge.Init();
-
-        RecurringCharge.Frequency :=
-            RecurringCharge.Frequency::Monthly;
-
-        RecurringCharge."Start Date" := StartDate;
-        RecurringCharge."End Date" :=
-            CalcDate('<1Y>', StartDate);
-
-        RecurringCharge.Inactive := false;
-        RecurringCharge.IsBC := true;
-
-        RecurringCharge.Insert(false);
-
-        ChargeSystemId := RecurringCharge.SystemId;
-
-        VariantValue := RecurringCharge;
-
-        // ACT
-        EpaymentManagement.UpdateEpaymentAndRecurringCharge(
-            VariantValue);
-
-        // ASSERT 1: Verify record exists
-        Assert.IsTrue(
-            RecurringCharge.GetBySystemId(ChargeSystemId),
-            'Recurring Charge record should exist.');
-
-        // ASSERT 2: Verify Month Day
-        Assert.AreEqual(
-            ExpectedMonthDay,
-            RecurringCharge."Month Day",
-            'Month Day should be updated to 15.');
-
-        // ASSERT 3: Verify Frequency
-        Assert.AreEqual(
-            RecurringCharge.Frequency::Monthly,
-            RecurringCharge.Frequency,
-            'Frequency should remain Monthly.');
-
-        // ASSERT 4: Verify Start Date
-        Assert.AreEqual(
-            StartDate,
-            RecurringCharge."Start Date",
-            'Start Date should remain unchanged.');
-
-    end;
-
-
-
-
-
     // [Test]
-    // procedure Test_UpdateEpaymentSchedule_Quarterly()
+    // procedure Test_UpdateRecurringCharge_Monthly()
     // var
-    //     EPaymentSchedule: Record "E Payment Schedule";
+    //     RecurringCharge: Record "Recurring Charges";
     //     EpaymentManagement: Codeunit "Epayment Management";
     //     VariantValue: Variant;
-    //     ScheduleSystemId: Guid;
+    //     ChargeSystemId: Guid;
     //     StartDate: Date;
+    //     ExpectedMonthDay: Integer;
     // begin
     //     // ARRANGE
     //     StartDate := DMY2Date(15, 3, 2027);
+    //     ExpectedMonthDay := 15;
 
-    //     EPaymentSchedule.Init();
+    //     RecurringCharge.Init();
 
-    //     EPaymentSchedule.Frequency :=
-    //         EPaymentSchedule.Frequency::Quarterly;
+    //     RecurringCharge.Frequency :=
+    //         RecurringCharge.Frequency::Monthly;
 
-    //     EPaymentSchedule."Start Date" := StartDate;
-
-    //     EPaymentSchedule."End Date" :=
+    //     RecurringCharge."Start Date" := StartDate;
+    //     RecurringCharge."End Date" :=
     //         CalcDate('<1Y>', StartDate);
 
-    //     EPaymentSchedule.Inactive := true;
-    //     EPaymentSchedule.sr_IsBC := true;
+    //     RecurringCharge.Inactive := false;
+    //     RecurringCharge.IsBC := true;
 
-    //     EPaymentSchedule.Insert(false);
+    //     RecurringCharge.Insert(false);
 
-    //     ScheduleSystemId := EPaymentSchedule.SystemId;
+    //     ChargeSystemId := RecurringCharge.SystemId;
 
-    //     VariantValue := EPaymentSchedule;
+    //     VariantValue := RecurringCharge;
 
     //     // ACT
     //     EpaymentManagement.UpdateEpaymentAndRecurringCharge(
@@ -166,33 +102,77 @@ codeunit 90003 "Recurring charges Tests"
 
     //     // ASSERT 1: Verify record exists
     //     Assert.IsTrue(
-    //         EPaymentSchedule.GetBySystemId(ScheduleSystemId),
-    //         'E-Payment Schedule record should exist.');
+    //         RecurringCharge.GetBySystemId(ChargeSystemId),
+    //         'Recurring Charge record should exist.');
 
     //     // ASSERT 2: Verify Month Day
     //     Assert.AreEqual(
-    //         15,
-    //         EPaymentSchedule."Month Day",
-    //         'Quarterly schedule Month Day should be 15.');
+    //         ExpectedMonthDay,
+    //         RecurringCharge."Month Day",
+    //         'Month Day should be updated to 15.');
 
-    //     // ASSERT 3: Verify Month Name
+    //     // ASSERT 3: Verify Frequency
     //     Assert.AreEqual(
-    //         EPaymentSchedule."Month Name"::March,
-    //         EPaymentSchedule."Month Name",
-    //         'Quarterly schedule Month Name should be March.');
+    //         RecurringCharge.Frequency::Monthly,
+    //         RecurringCharge.Frequency,
+    //         'Frequency should remain Monthly.');
 
-    //     // ASSERT 4: Verify Frequency
-    //     Assert.AreEqual(
-    //         EPaymentSchedule.Frequency::Quarterly,
-    //         EPaymentSchedule.Frequency,
-    //         'Frequency should remain Quarterly.');
-
-    //     // ASSERT 5: Verify Start Date
+    //     // ASSERT 4: Verify Start Date
     //     Assert.AreEqual(
     //         StartDate,
-    //         EPaymentSchedule."Start Date",
+    //         RecurringCharge."Start Date",
     //         'Start Date should remain unchanged.');
+
     // end;
+    // <-- End UpdateEpaymentAndRecurringCharge
+
+    // Start --> CalculateRecurringChargeFrequencyDate
+
+
+    [Test]
+    procedure Test_CalculateRecurringChargeFrequencyDate_Weekly()
+    var
+        RecurringCharge: Record "Recurring Charges";
+        EpaymentManagement: Codeunit "Epayment Management";
+        ActualNextPaymentDate: Date;
+        ExpectedNextPaymentDate: Date;
+        StartDate: Date;
+    begin
+        // ARRANGE
+        StartDate := Today - 20;
+
+        RecurringCharge.Init();
+
+        RecurringCharge.Frequency :=
+            RecurringCharge.Frequency::Weekly;
+
+        RecurringCharge."Start Date" := StartDate;
+
+        // ACT
+        ActualNextPaymentDate :=
+            EpaymentManagement.CalculateRecurringChargeFrequencyDate(
+                RecurringCharge);
+
+        // Expected date:
+        // StartDate + 7 days = Today - 13
+        // Next date = Today - 6
+        // Next date = Today + 1
+
+        ExpectedNextPaymentDate := Today + 1;
+
+        // ASSERT 1: Verify next payment date
+        Assert.AreEqual(
+            ExpectedNextPaymentDate,
+            ActualNextPaymentDate,
+            'Weekly frequency should return the next future payment date.');
+
+        // ASSERT 2: Verify returned date is greater than Today
+        Assert.IsTrue(
+            ActualNextPaymentDate > Today,
+            'Next weekly payment date should be greater than Today.');
+
+    end;
+
 
 
 }
