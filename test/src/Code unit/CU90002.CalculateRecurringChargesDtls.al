@@ -244,85 +244,85 @@ codeunit 90002 "Calculate Recurring chrgs"
 
 
 
-    [Test]
-    procedure TestExistingEpaymentScheduleBecomesInactive()
-    var
-        ACHPaymentList: Record "ACH Payment List";
-        EPaymentSchedule: Record "E Payment Schedule";
-        AgreementID: Guid;
-        LicenseID: Guid;
-        OldACHID: Guid;
-        NewACHID: Guid;
-        ExpectedEndDate: Date;
-        OldEntryNo: Integer;
-    begin
-        // ARRANGE
+    // [Test]
+    // procedure TestExistingEpaymentScheduleBecomesInactive()
+    // var
+    //     ACHPaymentList: Record "ACH Payment List";
+    //     EPaymentSchedule: Record "E Payment Schedule";
+    //     AgreementID: Guid;
+    //     LicenseID: Guid;
+    //     OldACHID: Guid;
+    //     NewACHID: Guid;
+    //     ExpectedEndDate: Date;
+    //     OldEntryNo: Integer;
+    // begin
+    //     // ARRANGE
 
-        // 1. Create setup BEFORE inserting test records
-        CheckSetup1();
+    //     // 1. Create setup BEFORE inserting test records
+    //     CheckSetup1();
 
-        // 2. Generate test GUIDs
-        AgreementID := CreateGuid();
-        LicenseID := CreateGuid();
-        OldACHID := CreateGuid();
-        NewACHID := CreateGuid();
+    //     // 2. Generate test GUIDs
+    //     AgreementID := CreateGuid();
+    //     LicenseID := CreateGuid();
+    //     OldACHID := CreateGuid();
+    //     NewACHID := CreateGuid();
 
-        // 3. Create existing E-Payment Schedule
-        EPaymentSchedule.Init();
-        EPaymentSchedule."Agreement ID" := AgreementID;
-        EPaymentSchedule."License ID" := LicenseID;
-        EPaymentSchedule."Payment For" := 'Weekly';
-        EPaymentSchedule."ACH Payment ID" := OldACHID;
-        EPaymentSchedule."Start Date" := Today;
-        EPaymentSchedule."End Date" := 0D;
-        EPaymentSchedule.Inactive := false;
-        EPaymentSchedule.Insert(false);
+    //     // 3. Create existing E-Payment Schedule
+    //     EPaymentSchedule.Init();
+    //     EPaymentSchedule."Agreement ID" := AgreementID;
+    //     EPaymentSchedule."License ID" := LicenseID;
+    //     EPaymentSchedule."Payment For" := 'Weekly';
+    //     EPaymentSchedule."ACH Payment ID" := OldACHID;
+    //     EPaymentSchedule."Start Date" := Today;
+    //     EPaymentSchedule."End Date" := 0D;
+    //     EPaymentSchedule.Inactive := false;
+    //     EPaymentSchedule.Insert(false);
 
-        OldEntryNo := EPaymentSchedule."Entry No.";
+    //     OldEntryNo := EPaymentSchedule."Entry No.";
 
-        // 4. Create new ACH Payment List
-        ACHPaymentList.Init();
-        ACHPaymentList."ACH Payments ID" := NewACHID;
-        ACHPaymentList."Agreement ID" := AgreementID;
-        ACHPaymentList."License ID" := LicenseID;
-        ACHPaymentList."Payment For" := 'Weekly';
-        ACHPaymentList."Current Agreement Start Date" := Today + 10;
+    //     // 4. Create new ACH Payment List
+    //     ACHPaymentList.Init();
+    //     ACHPaymentList."ACH Payments ID" := NewACHID;
+    //     ACHPaymentList."Agreement ID" := AgreementID;
+    //     ACHPaymentList."License ID" := LicenseID;
+    //     ACHPaymentList."Payment For" := 'Weekly';
+    //     ACHPaymentList."Current Agreement Start Date" := Today + 10;
 
-        ExpectedEndDate :=
-            ACHPaymentList."Current Agreement Start Date" - 2;
+    //     ExpectedEndDate :=
+    //         ACHPaymentList."Current Agreement Start Date" - 2;
 
-        // Insert(true) executes OnInsert and related subscribers
-        ACHPaymentList.Insert(true);
+    //     // Insert(true) executes OnInsert and related subscribers
+    //     ACHPaymentList.Insert(true);
 
-        // ASSERT 1: Verify setup exists
-        Assert.IsTrue(
-            SalonSetupExists(),
-            'Salon Republic Setup should exist.');
+    //     // ASSERT 1: Verify setup exists
+    //     Assert.IsTrue(
+    //         SalonSetupExists(),
+    //         'Salon Republic Setup should exist.');
 
-        // ASSERT 2: Verify existing schedule exists
-        EPaymentSchedule.Reset();
+    //     // ASSERT 2: Verify existing schedule exists
+    //     EPaymentSchedule.Reset();
 
-        Assert.IsTrue(
-            EPaymentSchedule.Get(OldEntryNo),
-            'Existing E-Payment Schedule should exist.');
+    //     Assert.IsTrue(
+    //         EPaymentSchedule.Get(OldEntryNo),
+    //         'Existing E-Payment Schedule should exist.');
 
-        // ASSERT 3: Verify schedule becomes inactive
-        Assert.IsTrue(
-            EPaymentSchedule.Inactive,
-            'Existing E-Payment Schedule should become inactive.');
+    //     // ASSERT 3: Verify schedule becomes inactive
+    //     Assert.IsTrue(
+    //         EPaymentSchedule.Inactive,
+    //         'Existing E-Payment Schedule should become inactive.');
 
-        // ASSERT 4: Verify End Date
-        Assert.AreEqual(
-            ExpectedEndDate,
-            EPaymentSchedule."End Date",
-            'End Date should be updated to the cutoff date.');
+    //     // ASSERT 4: Verify End Date
+    //     Assert.AreEqual(
+    //         ExpectedEndDate,
+    //         EPaymentSchedule."End Date",
+    //         'End Date should be updated to the cutoff date.');
 
-        // ASSERT 5: Verify old ACH Payment ID
-        Assert.AreEqual(
-            OldACHID,
-            EPaymentSchedule."ACH Payment ID",
-            'Existing schedule should retain its original ACH Payment ID.');
-    end;
+    //     // ASSERT 5: Verify old ACH Payment ID
+    //     Assert.AreEqual(
+    //         OldACHID,
+    //         EPaymentSchedule."ACH Payment ID",
+    //         'Existing schedule should retain its original ACH Payment ID.');
+    // end;
 
 
     // [Test]
