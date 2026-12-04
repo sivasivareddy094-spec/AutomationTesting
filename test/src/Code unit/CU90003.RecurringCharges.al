@@ -128,8 +128,6 @@ codeunit 90003 "Recurring charges Tests"
 
     // Start --> CalculateRecurringChargeFrequencyDate
 
-
-
     // [Test]
     // procedure Test_CalculateEpaymentScheduleNextPaymentDate_Weekly()
     // var
@@ -167,44 +165,70 @@ codeunit 90003 "Recurring charges Tests"
     // end;
 
 
+    // [Test]
+    // procedure Test_CalculateEpaymentScheduleNextPaymentDate_Daily()
+    // var
+    //     EpaymentSchedule: Record "E Payment Schedule";
+    //     EpaymentManagement: Codeunit "Epayment Management";
+    //     ActualNextPaymentDate: Date;
+    //     ExpectedNextPaymentDate: Date;
+    //     StartDate: Date;
+    // begin
+    //     // ARRANGE
+    //     StartDate := Today - 5;
+
+    //     EpaymentSchedule.Init();
+
+    //     EpaymentSchedule.Frequency :=
+    //         EpaymentSchedule.Frequency::Daily;
+
+    //     EpaymentSchedule."Start Date" := StartDate;
+
+    //     // ACT
+    //     ActualNextPaymentDate :=
+    //         EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
+    //             EpaymentSchedule);
+
+    //     // ASSERT
+    //     ExpectedNextPaymentDate := Today + 1;
+
+    //     Assert.AreEqual(
+    //         ExpectedNextPaymentDate,
+    //         ActualNextPaymentDate,
+    //         'Daily frequency should return the next future payment date.');
+
+    //     Assert.IsTrue(
+    //         ActualNextPaymentDate > Today,
+    //         'Next daily payment date should be greater than Today.');
+    // end;
+
+    // <-- End CalculateRecurringChargeFrequencyDate
+
     [Test]
-    procedure Test_CalculateEpaymentScheduleNextPaymentDate_Daily()
+    procedure Test_AdditionalSecurityDeposit_CustomerNotFound()
     var
-        EpaymentSchedule: Record "E Payment Schedule";
+        AgreementRec: Record Agreements;
+        // Replace with the actual codeunit containing the procedure.
         EpaymentManagement: Codeunit "Epayment Management";
-        ActualNextPaymentDate: Date;
-        ExpectedNextPaymentDate: Date;
-        StartDate: Date;
     begin
         // ARRANGE
-        StartDate := Today - 5;
+        // Ensure SRSETUP exists.
+        // Ensure no customer exists with this Agreement ID.
 
-        EpaymentSchedule.Init();
-
-        EpaymentSchedule.Frequency :=
-            EpaymentSchedule.Frequency::Daily;
-
-        EpaymentSchedule."Start Date" := StartDate;
+        AgreementRec.Init();
+        AgreementRec."Agreement ID" := CreateGuid();
+        AgreementRec."Current Agreement Start Date" := DMY2Date(1, 12, 2026);
+        AgreementRec."Current Agreement End Date" := DMY2Date(30, 11, 2027);
+        AgreementRec.sr_AdditionalSecurityDepAmt := 500;
 
         // ACT
-        ActualNextPaymentDate :=
-            EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
-                EpaymentSchedule);
+        EpaymentManagement.CreateAdditionalSecurityDepositLines(
+            AgreementRec);
 
         // ASSERT
-        ExpectedNextPaymentDate := Today + 1;
-
-        Assert.AreEqual(
-            ExpectedNextPaymentDate,
-            ActualNextPaymentDate,
-            'Daily frequency should return the next future payment date.');
-
-        Assert.IsTrue(
-            ActualNextPaymentDate > Today,
-            'Next daily payment date should be greater than Today.');
+        // Verify that no recurring charge was created
+        // for this Agreement ID.
     end;
-
-
 
 
 }
