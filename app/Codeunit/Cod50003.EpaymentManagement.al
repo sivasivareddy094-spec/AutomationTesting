@@ -3409,4 +3409,296 @@ codeunit 50003 "Epayment Management"
             Rec.Validate("Share %", 0);
     end;
     // SRBC-512 End
+
+
+    procedure UpdateEpaymentAndRecurringCharge(Variant: Variant)
+    var
+        EpaymentSchedule: Record "E Payment Schedule";
+        RecurringCharge: Record "Recurring Charges";
+        RecRef: RecordRef;
+        Month: Integer;
+    begin
+        RecRef.GetTable(Variant);
+
+        case RecRef.Number of
+
+            Database::"Recurring Charges":
+                begin
+                    RecurringCharge := Variant;
+
+                    // Filter only the selected recurring charge record
+                    RecurringCharge.SetRecFilter();
+                    RecurringCharge.SetFilter("End Date", '>%1', Today);
+                    RecurringCharge.SetRange(Inactive, false);
+                    RecurringCharge.SetRange(IsBC, true);
+
+                    if RecurringCharge.FindSet(true) then
+                        repeat
+                            Month := 0;
+
+                            if RecurringCharge.Frequency =
+                               RecurringCharge.Frequency::Weekly then begin
+
+                                // Update Week Day based on Due Day
+                                case RecurringCharge."Due Day" of
+                                    RecurringCharge."Due Day"::Monday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Monday);
+
+                                    RecurringCharge."Due Day"::Tuesday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Tuesday);
+
+                                    RecurringCharge."Due Day"::Wednesday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Wednesday);
+
+                                    RecurringCharge."Due Day"::Thursday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Thursday);
+
+                                    RecurringCharge."Due Day"::Friday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Friday);
+
+                                    RecurringCharge."Due Day"::Saturday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Saturday);
+
+                                    RecurringCharge."Due Day"::Sunday:
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::Sunday);
+
+                                    else
+                                        RecurringCharge.Validate(
+                                            "Week Day",
+                                            RecurringCharge."Week Day"::" ");
+                                end;
+
+                            end else begin
+
+                                if RecurringCharge.Frequency =
+                                   RecurringCharge.Frequency::Monthly then
+                                    RecurringCharge.Validate(
+                                        "Month Day",
+                                        Date2DMY(RecurringCharge."Start Date", 1))
+                                else
+                                    if (RecurringCharge.Frequency =
+                                        RecurringCharge.Frequency::Quarterly) or
+                                       (RecurringCharge.Frequency =
+                                        RecurringCharge.Frequency::Yearly) then begin
+
+                                        RecurringCharge.Validate(
+                                            "Month Day",
+                                            Date2DMY(RecurringCharge."Start Date", 1));
+
+                                        Month := Date2DMY(
+                                            RecurringCharge."Start Date", 2);
+
+                                        case Month of
+                                            1:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::January);
+                                            2:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::February);
+                                            3:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::March);
+                                            4:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::April);
+                                            5:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::May);
+                                            6:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::June);
+                                            7:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::July);
+                                            8:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::August);
+                                            9:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::September);
+                                            10:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::October);
+                                            11:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::November);
+                                            12:
+                                                RecurringCharge.Validate(
+                                                    "Month Name",
+                                                    RecurringCharge."Month Name"::December);
+                                        end;
+                                    end;
+                            end;
+
+                            // IMPORTANT: Save the updated recurring charge
+                            RecurringCharge.Modify(true);
+
+                        until RecurringCharge.Next() = 0;
+                end;
+
+            Database::"E Payment Schedule":
+                begin
+                    EpaymentSchedule := Variant;
+
+                    // Filter only the selected E-Payment Schedule
+                    EpaymentSchedule.SetRecFilter();
+                    EpaymentSchedule.SetFilter("End Date", '>%1', Today);
+                    EpaymentSchedule.SetRange(Inactive, true);
+                    EpaymentSchedule.SetRange(sr_IsBC, true);
+
+                    if EpaymentSchedule.FindSet(true) then
+                        repeat
+                            Month := 0;
+
+                            if EpaymentSchedule.Frequency =
+                               EpaymentSchedule.Frequency::Weekly then begin
+
+                                case EpaymentSchedule."Due Day" of
+                                    EpaymentSchedule."Due Day"::Monday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Monday);
+
+                                    EpaymentSchedule."Due Day"::Tuesday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Tuesday);
+
+                                    EpaymentSchedule."Due Day"::Wednesday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Wednesday);
+
+                                    EpaymentSchedule."Due Day"::Thursday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Thursday);
+
+                                    EpaymentSchedule."Due Day"::Friday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Friday);
+
+                                    EpaymentSchedule."Due Day"::Saturday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Saturday);
+
+                                    EpaymentSchedule."Due Day"::Sunday:
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::Sunday);
+
+                                    else
+                                        EpaymentSchedule.Validate(
+                                            "Week Day",
+                                            EpaymentSchedule."Week Day"::" ");
+                                end;
+
+                            end else begin
+
+                                if EpaymentSchedule.Frequency =
+                                   EpaymentSchedule.Frequency::Monthly then
+                                    EpaymentSchedule.Validate(
+                                        "Month Day",
+                                        Date2DMY(EpaymentSchedule."Start Date", 1))
+                                else
+                                    if (EpaymentSchedule.Frequency =
+                                        EpaymentSchedule.Frequency::Quarterly) or
+                                       (EpaymentSchedule.Frequency =
+                                        EpaymentSchedule.Frequency::Yearly) then begin
+
+                                        EpaymentSchedule.Validate(
+                                            "Month Day",
+                                            Date2DMY(EpaymentSchedule."Start Date", 1));
+
+                                        Month := Date2DMY(
+                                            EpaymentSchedule."Start Date", 2);
+
+                                        case Month of
+                                            1:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::January);
+                                            2:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::February);
+                                            3:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::March);
+                                            4:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::April);
+                                            5:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::May);
+                                            6:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::June);
+                                            7:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::July);
+                                            8:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::August);
+                                            9:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::September);
+                                            10:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::October);
+                                            11:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::November);
+                                            12:
+                                                EpaymentSchedule.Validate(
+                                                    "Month Name",
+                                                    EpaymentSchedule."Month Name"::December);
+                                        end;
+                                    end;
+                            end;
+
+                            // Save updated E-Payment Schedule
+                            EpaymentSchedule.Modify(true);
+
+                        until EpaymentSchedule.Next() = 0;
+                end;
+        end;
+    end;
+
 }

@@ -5,6 +5,7 @@ codeunit 90003 "Recurring charges Tests"
     var
         Assert: Codeunit "Library Assert";
 
+
     [Test]
     procedure Test_UpdateRecurringCharge_WeeklySaturday()
     var
@@ -13,36 +14,52 @@ codeunit 90003 "Recurring charges Tests"
         VariantValue: Variant;
         ChargeSystemId: Guid;
     begin
-        // Arrange
+        // ARRANGE
         RecurringCharge.Init();
+
         RecurringCharge.Frequency :=
             RecurringCharge.Frequency::Weekly;
+
         RecurringCharge."Due Day" :=
             RecurringCharge."Due Day"::Saturday;
+
         RecurringCharge."Week Day" :=
             RecurringCharge."Week Day"::Monday;
-        RecurringCharge."Start Date" := DMY2Date(10, 1, 2027);
+
+        RecurringCharge."Start Date" := Today;
         RecurringCharge."End Date" := CalcDate('<1Y>', Today);
+
         RecurringCharge.Inactive := false;
         RecurringCharge.IsBC := true;
 
         RecurringCharge.Insert(false);
+
         ChargeSystemId := RecurringCharge.SystemId;
 
         VariantValue := RecurringCharge;
 
-        // Act
+        // ACT
         EpaymentManagement.UpdateEpaymentAndRecurringCharge(
             VariantValue);
 
-        // Assert
-        RecurringCharge.GetBySystemId(ChargeSystemId);
+        // ASSERT
+        RecurringCharge.Reset();
+
+        Assert.IsTrue(
+            RecurringCharge.GetBySystemId(ChargeSystemId),
+            'Recurring Charge record should exist.');
 
         Assert.AreEqual(
             RecurringCharge."Week Day"::Saturday,
             RecurringCharge."Week Day",
             'Week Day should be updated to Saturday.');
+
+        Assert.AreEqual(
+            RecurringCharge."Due Day"::Saturday,
+            RecurringCharge."Due Day",
+            'Due Day should remain Saturday.');
     end;
+
 
 
     // [Test]
