@@ -129,10 +129,11 @@ codeunit 90003 "Recurring charges Tests"
     // Start --> CalculateRecurringChargeFrequencyDate
 
 
+
     [Test]
-    procedure Test_CalculateRecurringChargeFrequencyDate_Weekly()
+    procedure Test_CalculateEpaymentScheduleNextPaymentDate_Weekly()
     var
-        RecurringCharge: Record "Recurring Charges";
+        EpaymentSchedule: Record "E Payment Schedule";
         EpaymentManagement: Codeunit "Epayment Management";
         ActualNextPaymentDate: Date;
         ExpectedNextPaymentDate: Date;
@@ -141,36 +142,28 @@ codeunit 90003 "Recurring charges Tests"
         // ARRANGE
         StartDate := Today - 20;
 
-        RecurringCharge.Init();
+        EpaymentSchedule.Init();
+        EpaymentSchedule.Frequency :=
+            EpaymentSchedule.Frequency::Weekly;
 
-        RecurringCharge.Frequency :=
-            RecurringCharge.Frequency::Weekly;
-
-        RecurringCharge."Start Date" := StartDate;
+        EpaymentSchedule."Start Date" := StartDate;
 
         // ACT
         ActualNextPaymentDate :=
-            EpaymentManagement.CalculateRecurringChargeFrequencyDate(
-                RecurringCharge);
+            EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
+                EpaymentSchedule);
 
-        // Expected date:
-        // StartDate + 7 days = Today - 13
-        // Next date = Today - 6
-        // Next date = Today + 1
-
+        // ASSERT
         ExpectedNextPaymentDate := Today + 1;
 
-        // ASSERT 1: Verify next payment date
         Assert.AreEqual(
             ExpectedNextPaymentDate,
             ActualNextPaymentDate,
             'Weekly frequency should return the next future payment date.');
 
-        // ASSERT 2: Verify returned date is greater than Today
         Assert.IsTrue(
             ActualNextPaymentDate > Today,
             'Next weekly payment date should be greater than Today.');
-
     end;
 
 
