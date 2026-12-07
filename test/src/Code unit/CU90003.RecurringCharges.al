@@ -128,41 +128,41 @@ codeunit 90003 "Recurring charges Tests"
 
     // Start --> CalculateRecurringChargeFrequencyDate
 
-    // [Test]
-    // procedure Test_CalculateEpaymentScheduleNextPaymentDate_Weekly()
-    // var
-    //     EpaymentSchedule: Record "E Payment Schedule";
-    //     EpaymentManagement: Codeunit "Epayment Management";
-    //     ActualNextPaymentDate: Date;
-    //     ExpectedNextPaymentDate: Date;
-    //     StartDate: Date;
-    // begin
-    //     // ARRANGE
-    //     StartDate := Today - 20;
+    [Test]
+    procedure Test_AdditionalSecurityDeposit_CustomerFound()
+    var
+        EpaymentSchedule: Record "E Payment Schedule"
+        EpaymentManagement: Codeunit "Epayment Management";
+        ActualNextPaymentDate: Date;
+        ExpectedNextPaymentDate: Date;
+        StartDate: Date;
+    begin
+        // ARRANGE
+        StartDate := Today - 20;
 
-    //     EpaymentSchedule.Init();
-    //     EpaymentSchedule.Frequency :=
-    //         EpaymentSchedule.Frequency::Weekly;
+        EpaymentSchedule.Init();
+        EpaymentSchedule.Frequency :=
+            EpaymentSchedule.Frequency::Weekly;
 
-    //     EpaymentSchedule."Start Date" := StartDate;
+        EpaymentSchedule."Start Date" := StartDate;
 
-    //     // ACT
-    //     ActualNextPaymentDate :=
-    //         EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
-    //             EpaymentSchedule);
+        // ACT
+        ActualNextPaymentDate :=
+            EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
+                EpaymentSchedule);
 
-    //     // ASSERT
-    //     ExpectedNextPaymentDate := Today + 1;
+        // ASSERT
+        ExpectedNextPaymentDate := Today + 1;
 
-    //     Assert.AreEqual(
-    //         ExpectedNextPaymentDate,
-    //         ActualNextPaymentDate,
-    //         'Weekly frequency should return the next future payment date.');
+        Assert.AreEqual(
+            ExpectedNextPaymentDate,
+            ActualNextPaymentDate,
+            'Weekly frequency should return the next future payment date.');
 
-    //     Assert.IsTrue(
-    //         ActualNextPaymentDate > Today,
-    //         'Next weekly payment date should be greater than Today.');
-    // end;
+        Assert.IsTrue(
+            ActualNextPaymentDate > Today,
+            'Next weekly payment date should be greater than Today.');
+    end;
 
 
     [Test]
