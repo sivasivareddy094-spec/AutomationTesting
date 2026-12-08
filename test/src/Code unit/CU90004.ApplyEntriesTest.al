@@ -4,7 +4,7 @@ codeunit 50150 "Apply Payment Entry Tests"
     Subtype = Test;
 
     var
-        Assert: Codeunit Assert;
+        Assert: Codeunit "Library Assert";
         PaymentManagement: Codeunit "Auto Apply Entries";
 
 
