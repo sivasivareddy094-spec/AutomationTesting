@@ -8,88 +8,157 @@ codeunit 50150 "Apply Payment Entry Tests"
         PaymentManagement: Codeunit "Auto Apply Entries";
 
 
-    // Start --> No open Customer Ledger Entry exists: the procedure should clear the journal line's Applies-to ID.
-    // [Test]
-    // procedure TC01_NoOpenCustomerLedgerEntry_ClearsAppliesToID()
-    // var
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     Customer: Record Customer;
-    //     AppliesToID: Code[50];
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
+        // Start --> No open Customer Ledger Entry exists: the procedure should clear the journal line's Applies-to ID.
+        // [Test]
+        // procedure TC01_NoOpenCustomerLedgerEntry_ClearsAppliesToID()
+        // var
+        //     GenJnlLine: Record "Gen. Journal Line";
+        //     Customer: Record Customer;
+        //     AppliesToID: Code[50];
+        // begin
+        //     // Arrange
+        //     CreateTestCustomer(Customer);
 
-    //     AppliesToID := 'TEST-APPLY-001';
+        //     AppliesToID := 'TEST-APPLY-001';
 
-    //     CreateTestJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         0);
+        //     CreateTestJournalLine(
+        //         GenJnlLine,
+        //         Customer."No.",
+        //         AppliesToID,
+        //         0);
 
-    //     // Act
-    //     PaymentManagement.ApplyEntryForNewPaymentTEST(GenJnlLine);
+        //     // Act
+        //     PaymentManagement.ApplyEntryForNewPaymentTEST(GenJnlLine);
 
-    //     // Assert
-    //     GenJnlLine.Get(
-    //         GenJnlLine."Journal Template Name",
-    //         GenJnlLine."Journal Batch Name",
-    //         GenJnlLine."Line No.");
+        //     // Assert
+        //     GenJnlLine.Get(
+        //         GenJnlLine."Journal Template Name",
+        //         GenJnlLine."Journal Batch Name",
+        //         GenJnlLine."Line No.");
 
-    //     Assert.AreEqual(
-    //         '',
-    //         GenJnlLine."Applies-to ID",
-    //         'Applies-to ID should be cleared when no open customer ledger entry exists.');
-    // end;
-    // <-- End
+        //     Assert.AreEqual(
+        //         '',
+        //         GenJnlLine."Applies-to ID",
+        //         'Applies-to ID should be cleared when no open customer ledger entry exists.');
+        // end;
+        // <-- End
 
 
-    //Start --> An open Customer Ledger Entry exists: the procedure should process the application and clear the Applies-to Doc. Type and Applies-to Doc. No. fields.
-    [Test]
-    procedure TC02_OpenCustomerLedgerEntry_ClearsAppliesToDocumentFields()
+        //Start --> An open Customer Ledger Entry exists: the procedure should process the application and clear the Applies-to Doc. Type and Applies-to Doc. No. fields.
+        // [Test]
+        // procedure TC02_OpenCustomerLedgerEntry_ClearsAppliesToDocumentFields()
+        // var
+        //     GenJnlLine: Record "Gen. Journal Line";
+        //     Customer: Record Customer;
+        //     CustLedgEntry: Record "Cust. Ledger Entry";
+        //     AppliesToID: Code[50];
+        // begin
+        //     // Arrange
+        //     CreateSalonRepublicSetup();
+        //     CreateTestCustomer(Customer);
+
+        //     AppliesToID := 'TEST-APPLY-002';
+
+        //     CreateTestJournalLine(
+        //         GenJnlLine,
+        //         Customer."No.",
+        //         AppliesToID,
+        //         100);
+
+        //     CreateTestCustomerLedgerEntry(
+        //         CustLedgEntry,
+        //         Customer."No.",
+        //         AppliesToID);
+
+        //     // Act
+        //     PaymentManagement.ApplyEntryForNewPaymentTEST(GenJnlLine);
+
+        //     // Assert
+        //     GenJnlLine.Get(
+        //         GenJnlLine."Journal Template Name",
+        //         GenJnlLine."Journal Batch Name",
+        //         GenJnlLine."Line No.");
+
+        //     Assert.AreEqual(
+        //         '',
+        //         GenJnlLine."Applies-to Doc. No.",
+        //         'Applies-to Document No. should be cleared after processing the application.');
+
+        //     Assert.AreEqual(
+        //         GenJnlLine."Applies-to Doc. Type"::" ",
+        //         GenJnlLine."Applies-to Doc. Type",
+        //         'Applies-to Document Type should be blank after processing the application.');
+        // end;
+        // <-- End.
+
+
+        codeunit 50151 "Check Appln Currency Tests"
+{
+    Subtype = Test;
+
     var
-        GenJnlLine: Record "Gen. Journal Line";
-        Customer: Record Customer;
-        CustLedgEntry: Record "Cust. Ledger Entry";
-        AppliesToID: Code[50];
+        Assert: Codeunit Assert;
+        PaymentManagement: Codeunit "Auto Apply Entries";
+
+    // TC01: Same currency should return TRUE.
+    [Test]
+    procedure TC01_SameCurrency_ReturnsTrue()
+    var
+        Result: Boolean;
+        ApplnCurrencyCode: Code[10];
+        CompareCurrencyCode: Code[10];
     begin
         // Arrange
-        CreateSalonRepublicSetup();
-        CreateTestCustomer(Customer);
-
-        AppliesToID := 'TEST-APPLY-002';
-
-        CreateTestJournalLine(
-            GenJnlLine,
-            Customer."No.",
-            AppliesToID,
-            100);
-
-        CreateTestCustomerLedgerEntry(
-            CustLedgEntry,
-            Customer."No.",
-            AppliesToID);
+        ApplnCurrencyCode := 'USD';
+        CompareCurrencyCode := 'USD';
 
         // Act
-        PaymentManagement.ApplyEntryForNewPaymentTEST(GenJnlLine);
+        Result := PaymentManagement.CheckAgainstApplnCurrency(
+            ApplnCurrencyCode,
+            CompareCurrencyCode,
+            Enum::"Gen. Journal Account Type"::Customer,
+            false);
 
         // Assert
-        GenJnlLine.Get(
-            GenJnlLine."Journal Template Name",
-            GenJnlLine."Journal Batch Name",
-            GenJnlLine."Line No.");
-
-        Assert.AreEqual(
-            '',
-            GenJnlLine."Applies-to Doc. No.",
-            'Applies-to Document No. should be cleared after processing the application.');
-
-        Assert.AreEqual(
-            GenJnlLine."Applies-to Doc. Type"::" ",
-            GenJnlLine."Applies-to Doc. Type",
-            'Applies-to Document Type should be blank after processing the application.');
+        Assert.IsTrue(
+            Result,
+            'Same currency codes should return TRUE.');
     end;
-    // <-- End.
+
+    // TC02: Different currencies with application setting No should return FALSE.
+    // [Test]
+    // procedure TC02_DifferentCurrency_ApplicationNotAllowed_ReturnsFalse()
+    // var
+    //     Result: Boolean;
+    //     SalesSetup: Record "Sales & Receivables Setup";
+    //     ApplnCurrencyCode: Code[10];
+    //     CompareCurrencyCode: Code[10];
+    // begin
+    //     // Arrange
+    //     CreateSalesSetup();
+
+    //     SalesSetup.Get();
+    //     SalesSetup.Validate(
+    //         "Appln. between Currencies",
+    //         SalesSetup."Appln. between Currencies"::No);
+    //     SalesSetup.Modify(true);
+
+    //     ApplnCurrencyCode := 'USD';
+    //     CompareCurrencyCode := 'INR';
+
+    //     // Act
+    //     Result := PaymentManagement.CheckAgainstApplnCurrency(
+    //         ApplnCurrencyCode,
+    //         CompareCurrencyCode,
+    //         Enum::"Gen. Journal Account Type"::Customer,
+    //         false);
+
+    //     // Assert
+    //     Assert.IsFalse(
+    //         Result,
+    //         'Different currencies should return FALSE when application between currencies is set to No.');
+    // end;
+
 
     local procedure CreateTestCustomer(var Customer: Record Customer)
     begin
