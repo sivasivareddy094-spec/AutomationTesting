@@ -54,6 +54,7 @@ codeunit 50150 "Apply Payment Entry Tests"
         AppliesToID: Code[50];
     begin
         // Arrange
+        CreateSalonRepublicSetup();
         CreateTestCustomer(Customer);
 
         AppliesToID := 'TEST-APPLY-002';
@@ -150,5 +151,19 @@ codeunit 50150 "Apply Payment Entry Tests"
         CustLedgEntry."Applies-to ID" := AppliesToID;
 
         CustLedgEntry.Insert(true);
+    end;
+
+    local procedure CreateSalonRepublicSetup()
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        if not SalonRepublicSetup.Get() then begin
+            SalonRepublicSetup.Init();
+
+            // Set the primary key and any mandatory fields
+            // required by your Salon Republic Setup table.
+
+            SalonRepublicSetup.Insert(true);
+        end;
     end;
 }
