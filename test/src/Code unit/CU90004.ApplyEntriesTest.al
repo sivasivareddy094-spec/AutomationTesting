@@ -92,50 +92,16 @@ codeunit 50150 "Apply Payment Entry Tests"
     // <-- End.
 
     // TC01: Same currency should return TRUE.
-    [Test]
-    procedure TC01_SameCurrency_ReturnsTrue()
-    var
-        Result: Boolean;
-        ApplnCurrencyCode: Code[10];
-        CompareCurrencyCode: Code[10];
-    begin
-        // Arrange
-        ApplnCurrencyCode := 'USD';
-        CompareCurrencyCode := 'USD';
-
-        // Act
-        Result := PaymentManagement.CheckAgainstApplnCurrency(
-            ApplnCurrencyCode,
-            CompareCurrencyCode,
-            Enum::"Gen. Journal Account Type"::Customer,
-            false);
-
-        // Assert
-        Assert.IsTrue(
-            Result,
-            'Same currency codes should return TRUE.');
-    end;
-
-    // TC02: Different currencies with application setting No should return FALSE.
     // [Test]
-    // procedure TC02_DifferentCurrency_ApplicationNotAllowed_ReturnsFalse()
+    // procedure TC01_SameCurrency_ReturnsTrue()
     // var
     //     Result: Boolean;
-    //     SalesSetup: Record "Sales & Receivables Setup";
     //     ApplnCurrencyCode: Code[10];
     //     CompareCurrencyCode: Code[10];
     // begin
     //     // Arrange
-    //     CreateSalonRepublicSetup();
-
-    //     SalesSetup.Get();
-    //     SalesSetup.Validate(
-    //         "Appln. between Currencies",
-    //         SalesSetup."Appln. between Currencies"::No);
-    //     SalesSetup.Modify(true);
-
     //     ApplnCurrencyCode := 'USD';
-    //     CompareCurrencyCode := 'INR';
+    //     CompareCurrencyCode := 'USD';
 
     //     // Act
     //     Result := PaymentManagement.CheckAgainstApplnCurrency(
@@ -145,10 +111,44 @@ codeunit 50150 "Apply Payment Entry Tests"
     //         false);
 
     //     // Assert
-    //     Assert.IsFalse(
+    //     Assert.IsTrue(
     //         Result,
-    //         'Different currencies should return FALSE when application between currencies is set to No.');
+    //         'Same currency codes should return TRUE.');
     // end;
+
+    // TC02: Different currencies with application setting No should return FALSE.
+    [Test]
+    procedure TC02_DifferentCurrency_ApplicationNotAllowed_ReturnsFalse()
+    var
+        Result: Boolean;
+        SalesSetup: Record "Sales & Receivables Setup";
+        ApplnCurrencyCode: Code[10];
+        CompareCurrencyCode: Code[10];
+    begin
+        // Arrange
+        CreateSalonRepublicSetup();
+
+        SalesSetup.Get();
+        SalesSetup.Validate(
+            "Appln. between Currencies",
+            SalesSetup."Appln. between Currencies"::No);
+        SalesSetup.Modify(true);
+
+        ApplnCurrencyCode := 'USD';
+        CompareCurrencyCode := 'INR';
+
+        // Act
+        Result := PaymentManagement.CheckAgainstApplnCurrency(
+            ApplnCurrencyCode,
+            CompareCurrencyCode,
+            Enum::"Gen. Journal Account Type"::Customer,
+            false);
+
+        // Assert
+        Assert.IsFalse(
+            Result,
+            'Different currencies should return FALSE when application between currencies is set to No.');
+    end;
 
 
     local procedure CreateTestCustomer(var Customer: Record Customer)
