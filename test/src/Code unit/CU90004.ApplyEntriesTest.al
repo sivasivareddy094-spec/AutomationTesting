@@ -5,7 +5,6 @@ codeunit 50150 "Apply Payment Entry Tests"
 
     var
         Assert: Codeunit Assert;
-        ""
         PaymentManagement: Codeunit "Auto Apply Entries";
 
 
