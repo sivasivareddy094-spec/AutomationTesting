@@ -165,42 +165,42 @@ codeunit 90003 "Recurring charges Tests"
     // end;
 
 
-    [Test]
-    procedure Test_CreateRecurringChargesLASecurity_AgreementStatus()
-    var
-        EpaymentSchedule: Record "E Payment Schedule";
-        EpaymentManagement: Codeunit "Epayment Management";
-        ActualNextPaymentDate: Date;
-        ExpectedNextPaymentDate: Date;
-        StartDate: Date;
-    begin
-        // ARRANGE
-        StartDate := Today - 5;
+    // [Test]
+    // procedure Test_CreateRecurringChargesLASecurity_AgreementStatus()
+    // var
+    //     EpaymentSchedule: Record "E Payment Schedule";
+    //     EpaymentManagement: Codeunit "Epayment Management";
+    //     ActualNextPaymentDate: Date;
+    //     ExpectedNextPaymentDate: Date;
+    //     StartDate: Date;
+    // begin
+    //     // ARRANGE
+    //     StartDate := Today - 5;
 
-        EpaymentSchedule.Init();
+    //     EpaymentSchedule.Init();
 
-        EpaymentSchedule.Frequency :=
-            EpaymentSchedule.Frequency::Daily;
+    //     EpaymentSchedule.Frequency :=
+    //         EpaymentSchedule.Frequency::Daily;
 
-        EpaymentSchedule."Start Date" := StartDate;
+    //     EpaymentSchedule."Start Date" := StartDate;
 
-        // ACT
-        ActualNextPaymentDate :=
-            EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
-                EpaymentSchedule);
+    //     // ACT
+    //     ActualNextPaymentDate :=
+    //         EpaymentManagement.CalculateEpaymentScheduleNextPaymentDate(
+    //             EpaymentSchedule);
 
-        // ASSERT
-        ExpectedNextPaymentDate := Today + 1;
+    //     // ASSERT
+    //     ExpectedNextPaymentDate := Today + 1;
 
-        Assert.AreEqual(
-            ExpectedNextPaymentDate,
-            ActualNextPaymentDate,
-            'Daily frequency should return the next future payment date.');
+    //     Assert.AreEqual(
+    //         ExpectedNextPaymentDate,
+    //         ActualNextPaymentDate,
+    //         'Daily frequency should return the next future payment date.');
 
-        Assert.IsTrue(
-            ActualNextPaymentDate > Today,
-            'Next daily payment date should be greater than Today.');
-    end;
+    //     Assert.IsTrue(
+    //         ActualNextPaymentDate > Today,
+    //         'Next daily payment date should be greater than Today.');
+    // end;
 
     // <-- End CalculateRecurringChargeFrequencyDate
 

@@ -8,6 +8,7 @@ codeunit 90002 "Calculate Recurring chrgs"
         Assert: Codeunit "Library Assert";
         EpaymentManagement: Codeunit "Epayment Management";
 
+    // Start --> UpdateEpaymentAndRecurringCharge
     // [Test]
     // procedure RC_TestFullWeekSaturday()
     // var
@@ -95,8 +96,6 @@ codeunit 90002 "Calculate Recurring chrgs"
     // end;
 
 
-
-    // [Test]
     // [Test]
     // procedure Test_CalculateRecurringCharge_MidWeekMonday()
     // var
@@ -241,7 +240,6 @@ codeunit 90002 "Calculate Recurring chrgs"
     //         EpaymentSchedule.FindFirst(),
     //         'Abatement fee schedule record was not found.');
     // end;
-
 
 
     // [Test]

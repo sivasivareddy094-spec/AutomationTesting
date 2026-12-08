@@ -1,0 +1,155 @@
+
+codeunit 50150 "Apply Payment Entry Tests"
+{
+    Subtype = Test;
+
+    var
+        Assert: Codeunit Assert;
+        ""
+        PaymentManagement: Codeunit "Auto Apply Entries";
+
+
+    // Start --> No open Customer Ledger Entry exists: the procedure should clear the journal line's Applies-to ID.
+    [Test]
+    procedure TC01_NoOpenCustomerLedgerEntry_ClearsAppliesToID()
+    var
+        GenJnlLine: Record "Gen. Journal Line";
+        Customer: Record Customer;
+        AppliesToID: Code[50];
+    begin
+        // Arrange
+        CreateTestCustomer(Customer);
+
+        AppliesToID := 'TEST-APPLY-001';
+
+        CreateTestJournalLine(
+            GenJnlLine,
+            Customer."No.",
+            AppliesToID,
+            0);
+
+        // Act
+        PaymentManagement.ApplyEntryForNewPaymentTEST(GenJnlLine);
+
+        // Assert
+        GenJnlLine.Get(
+            GenJnlLine."Journal Template Name",
+            GenJnlLine."Journal Batch Name",
+            GenJnlLine."Line No.");
+
+        Assert.AreEqual(
+            '',
+            GenJnlLine."Applies-to ID",
+            'Applies-to ID should be cleared when no open customer ledger entry exists.');
+    end;
+    // <-- End
+
+
+    //Start --> An open Customer Ledger Entry exists: the procedure should process the application and clear the Applies-to Doc. Type and Applies-to Doc. No. fields.
+    // [Test]
+    // procedure TC02_OpenCustomerLedgerEntry_ClearsAppliesToDocumentFields()
+    // var
+    //     GenJnlLine: Record "Gen. Journal Line";
+    //     Customer: Record Customer;
+    //     CustLedgEntry: Record "Cust. Ledger Entry";
+    //     AppliesToID: Code[50];
+    // begin
+    //     // Arrange
+    //     CreateTestCustomer(Customer);
+
+    //     AppliesToID := 'TEST-APPLY-002';
+
+    //     CreateTestJournalLine(
+    //         GenJnlLine,
+    //         Customer."No.",
+    //         AppliesToID,
+    //         100);
+
+    //     CreateTestCustomerLedgerEntry(
+    //         CustLedgEntry,
+    //         Customer."No.",
+    //         AppliesToID);
+
+    //     // Act
+    //     PaymentManagement.ApplyEntryForNewPaymentTEST(GenJnlLine);
+
+    //     // Assert
+    //     GenJnlLine.Get(
+    //         GenJnlLine."Journal Template Name",
+    //         GenJnlLine."Journal Batch Name",
+    //         GenJnlLine."Line No.");
+
+    //     Assert.AreEqual(
+    //         '',
+    //         GenJnlLine."Applies-to Doc. No.",
+    //         'Applies-to Document No. should be cleared after processing the application.');
+
+    //     Assert.AreEqual(
+    //         GenJnlLine."Applies-to Doc. Type"::" ",
+    //         GenJnlLine."Applies-to Doc. Type",
+    //         'Applies-to Document Type should be blank after processing the application.');
+    // end;
+    // <-- End.
+
+    local procedure CreateTestCustomer(var Customer: Record Customer)
+    begin
+        Customer.Init();
+        Customer."No." := 'TEST-CUST-001';
+        Customer.Name := 'Test Customer';
+        Customer.Insert(true);
+    end;
+
+    local procedure CreateTestJournalLine(
+        var GenJnlLine: Record "Gen. Journal Line";
+        CustomerNo: Code[20];
+        AppliesToID: Code[50];
+        Amount: Decimal)
+    var
+        GenJnlTemplate: Record "Gen. Journal Template";
+        GenJnlBatch: Record "Gen. Journal Batch";
+    begin
+        // Use an existing journal template and batch in your test environment,
+        // or create them with your standard test-library helpers.
+
+        GenJnlTemplate.Get('GENERAL');
+        GenJnlBatch.Get('GENERAL', 'DEFAULT');
+
+        GenJnlLine.Init();
+        GenJnlLine."Journal Template Name" := GenJnlTemplate.Name;
+        GenJnlLine."Journal Batch Name" := GenJnlBatch.Name;
+        GenJnlLine."Line No." := 10000;
+
+        GenJnlLine.Validate("Posting Date", WorkDate());
+        GenJnlLine.Validate("Document No.", 'TEST-PAYMENT-001');
+        GenJnlLine.Validate("Account Type", GenJnlLine."Account Type"::Customer);
+        GenJnlLine.Validate("Account No.", CustomerNo);
+        GenJnlLine.Validate(Amount, Amount);
+
+        GenJnlLine."Applies-to ID" := AppliesToID;
+
+        GenJnlLine.Insert(true);
+    end;
+
+    local procedure CreateTestCustomerLedgerEntry(
+        var CustLedgEntry: Record "Cust. Ledger Entry";
+        CustomerNo: Code[20];
+        AppliesToID: Code[50])
+    begin
+        // Illustrative test fixture: normally create a posted invoice
+        // using the standard Sales test library instead of inserting
+        // a Customer Ledger Entry directly.
+
+        CustLedgEntry.Init();
+        CustLedgEntry."Entry No." := 999999;
+        CustLedgEntry."Customer No." := CustomerNo;
+        CustLedgEntry."Posting Date" := WorkDate();
+        CustLedgEntry."Document Type" := CustLedgEntry."Document Type"::Invoice;
+        CustLedgEntry."Document No." := 'TEST-INV-001';
+        CustLedgEntry.Open := true;
+        CustLedgEntry."Remaining Amount" := 100;
+        CustLedgEntry."Amount to Apply" := 100;
+        CustLedgEntry."Applies-to ID" := AppliesToID;
+
+        CustLedgEntry.Insert(true);
+    end;
+}
