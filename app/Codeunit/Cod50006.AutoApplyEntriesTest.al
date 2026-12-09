@@ -712,4 +712,42 @@ codeunit 50006 "Auto Apply Entries"
             CustLedgerEntry."Amount to Apply" := AmountToApply;
     end;
 
+    procedure RunHandleChosenEntriesForTest(
+    var AppliedEntries: Record "Cust. Ledger Entry";
+    ApplyingJournalLine: Record "Gen. Journal Line";
+    var ResultAppliedAmount: Decimal;
+    var ResultPmtDiscAmount: Decimal;
+    var ResultDifferentCurrencies: Boolean)
+    begin
+        // Initialize global variables
+        Clear(AppliedAmount);
+        Clear(PmtDiscAmount);
+        DifferentCurrenciesInAppln := false;
+
+        // Initialize the calculation records
+        AppliedCustLedgEntry.Copy(AppliedEntries);
+        GenJnlLine2 := ApplyingJournalLine;
+        GenJnlLine := ApplyingJournalLine;
+
+        // Initialize calculation settings
+        CalcType := CalcType::"Gen. Jnl. Line";
+        ApplnCurrencyCode := ApplyingJournalLine."Currency Code";
+        ApplyingAmount := ApplyingJournalLine.Amount;
+
+        // Load setup
+        GLSetup.Get();
+
+        // Execute the actual procedure
+        HandleChosenEntries(
+            CalcType::"Gen. Jnl. Line",
+            ApplyingJournalLine.Amount,
+            ApplyingJournalLine."Currency Code",
+            ApplyingJournalLine."Posting Date");
+
+        // Return calculated results
+        ResultAppliedAmount := AppliedAmount;
+        ResultPmtDiscAmount := PmtDiscAmount;
+        ResultDifferentCurrencies := DifferentCurrenciesInAppln;
+    end;
+
 }
