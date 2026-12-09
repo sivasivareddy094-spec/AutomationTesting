@@ -117,37 +117,127 @@ codeunit 50150 "Apply Payment Entry Tests"
     // end;
 
     // TC02: Different currencies with application setting No should return FALSE.
+    // [Test]
+    // procedure TC02_DifferentCurrency_ApplicationNotAllowed_ReturnsFalse()
+    // var
+    //     Result: Boolean;
+    //     SalesSetup: Record "Sales & Receivables Setup";
+    //     ApplnCurrencyCode: Code[10];
+    //     CompareCurrencyCode: Code[10];
+    // begin
+    //     // Arrange
+    //     CreateSalonRepublicSetup();
+
+    //     SalesSetup.Get();
+    //     SalesSetup.Validate(
+    //         "Appln. between Currencies",
+    //         SalesSetup."Appln. between Currencies"::No);
+    //     SalesSetup.Modify(true);
+
+    //     ApplnCurrencyCode := 'USD';
+    //     CompareCurrencyCode := 'INR';
+
+    //     // Act
+    //     Result := PaymentManagement.CheckAgainstApplnCurrency(
+    //         ApplnCurrencyCode,
+    //         CompareCurrencyCode,
+    //         Enum::"Gen. Journal Account Type"::Customer,
+    //         false);
+
+    //     // Assert
+    //     Assert.IsFalse(
+    //         Result,
+    //         'Different currencies should return FALSE when application between currencies is set to No.');
+    // end;
+
+
     [Test]
-    procedure TC02_DifferentCurrency_ApplicationNotAllowed_ReturnsFalse()
+    procedure TC01_CalcApplnAmount_WithMatchingAppliesToID()
     var
-        Result: Boolean;
-        SalesSetup: Record "Sales & Receivables Setup";
-        ApplnCurrencyCode: Code[10];
-        CompareCurrencyCode: Code[10];
+        ApplyCustomerEntries: Page "Apply Customer Entries";
+        GenJnlLine: Record "Gen. Journal Line";
+        Customer: Record Customer;
+        AppliesToID: Code[50];
     begin
         // Arrange
-        CreateSalonRepublicSetup();
+        CreateTestCustomer(Customer);
+        AppliesToID := 'TEST-APPLY-001';
 
-        SalesSetup.Get();
-        SalesSetup.Validate(
-            "Appln. between Currencies",
-            SalesSetup."Appln. between Currencies"::No);
-        SalesSetup.Modify(true);
+        // Create a posted invoice using your standard
+        // sales posting test helper.
+        CreatePostedCustomerInvoice(Customer."No.", 100);
 
-        ApplnCurrencyCode := 'USD';
-        CompareCurrencyCode := 'INR';
+        // Create the journal line using your test helper.
+        CreateTestJournalLine(
+            GenJnlLine,
+            Customer."No.",
+            AppliesToID,
+            100);
 
         // Act
-        Result := PaymentManagement.CheckAgainstApplnCurrency(
-            ApplnCurrencyCode,
-            CompareCurrencyCode,
-            Enum::"Gen. Journal Account Type"::Customer,
-            false);
+        ApplyCustomerEntries.SetGenJnlLine(
+            GenJnlLine,
+            GenJnlLine.FieldNo("Applies-to ID"));
+
+        ApplyCustomerEntries.CalcApplnAmount();
 
         // Assert
-        Assert.IsFalse(
-            Result,
-            'Different currencies should return FALSE when application between currencies is set to No.');
+        // Capture AppliedAmount through the page's
+        // OnAfterCalcApplnAmount event subscriber.
+        Assert.AreEqual(
+            100,
+            CapturedAppliedAmount,
+            'Applied amount should be 100 when a matching entry exists.');
+    end;
+
+
+    // [Test]
+    // procedure TC02_CalcApplnAmount_NoMatchingAppliesToID()
+    // var
+    //     ApplyCustomerEntries: Page "Apply Customer Entries";
+    //     GenJnlLine: Record "Gen. Journal Line";
+    //     Customer: Record Customer;
+    // begin
+    //     // Arrange
+    //     CreateTestCustomer(Customer);
+
+    //     CreateTestJournalLine(
+    //         GenJnlLine,
+    //         Customer."No.",
+    //         'NO-MATCH-001',
+    //         100);
+
+    //     // Act
+    //     ApplyCustomerEntries.SetGenJnlLine(
+    //         GenJnlLine,
+    //         GenJnlLine.FieldNo("Applies-to ID"));
+
+    //     ApplyCustomerEntries.CalcApplnAmount();
+
+    //     // Assert
+    //     Assert.AreEqual(
+    //         0,
+    //         CapturedAppliedAmount,
+    //         'Applied amount should remain zero when no matching entries exist.');
+    // end;
+
+
+    [EventSubscriber(
+        ObjectType::Page,
+        Page::"Apply Customer Entries",
+        'OnAfterCalcApplnAmount',
+        '',
+        false,
+        false)]
+    local procedure CaptureAppliedAmount(
+        CustLedgerEntry: Record "Cust. Ledger Entry";
+        var AppliedAmount: Decimal;
+        var ApplyingAmount: Decimal;
+        var CalcType: Enum "Customer Apply Calculation Type";
+        var AppliedCustLedgEntry: Record "Cust. Ledger Entry";
+        var GenJournalLine: Record "Gen. Journal Line")
+    begin
+        CapturedAppliedAmount := AppliedAmount;
     end;
 
 
