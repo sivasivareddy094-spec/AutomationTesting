@@ -325,90 +325,38 @@ codeunit 90004 "Apply Payment Entry Tests"
 
     // TC01: Full application without payment discount
 
-    // [Test]
-    // procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmount()
-    // var
-    //     Customer: Record Customer;
-    //     CustLedgEntry: Record "Cust. Ledger Entry";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     AppliesToID: Code[50];
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-    //     AppliesToID := 'TEST-APPLY-001';
-
-    //     CreatePostedCustomerInvoice(
-    //         Customer."No.", 100, 'TEST-INV-001');
-
-    //     PrepareAppliedEntry(
-    //         CustLedgEntry,
-    //         Customer."No.",
-    //         'TEST-INV-001',
-    //         AppliesToID,
-    //         100);
-
-    //     PrepareApplyingJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         -100,
-    //         '');
-
-    //     CustLedgEntry.SetRange("Customer No.", Customer."No.");
-    //     CustLedgEntry.SetRange(Open, true);
-    //     CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
-
-    //     // Act
-    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
-    //         CustLedgEntry,
-    //         GenJnlLine,
-    //         CapturedAppliedAmount,
-    //         CapturedPmtDiscAmount,
-    //         CapturedDifferentCurrencies);
-
-    //     // Assert
-    //     Assert.AreEqual(
-    //         100,
-    //         CapturedAppliedAmount,
-    //         'Applied amount should be 100.');
-
-    //     Assert.AreEqual(
-    //         0,
-    //         CapturedPmtDiscAmount,
-    //         'Payment discount should be zero.');
-
-    //     Assert.IsFalse(
-    //         CapturedDifferentCurrencies,
-    //         'Different currencies should be FALSE.');
-    // end;
-
-
-    // TC02: No matching customer ledger entries
-
     [Test]
-    procedure TC02_NoMatchingEntries_ReturnsZeroAmount()
+    procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmount()
     var
         Customer: Record Customer;
         CustLedgEntry: Record "Cust. Ledger Entry";
         GenJnlLine: Record "Gen. Journal Line";
+        AppliesToID: Code[50];
     begin
         // Arrange
         CreateTestCustomer(Customer);
+        AppliesToID := 'TEST-APPLY-001';
+
+        CreatePostedCustomerInvoice(
+            Customer."No.", 100, 'TEST-INV-001');
+
+        PrepareAppliedEntry(
+            CustLedgEntry,
+            Customer."No.",
+            'TEST-INV-001',
+            AppliesToID,
+            100);
 
         PrepareApplyingJournalLine(
             GenJnlLine,
             Customer."No.",
-            'NO-MATCH-001',
+            AppliesToID,
             -100,
             '');
 
-        CustLedgEntry.SetRange(
-            "Customer No.", Customer."No.");
-
-        CustLedgEntry.SetRange(
-            "Applies-to ID", 'NO-MATCH-001');
-
+        CustLedgEntry.SetRange("Customer No.", Customer."No.");
         CustLedgEntry.SetRange(Open, true);
+        CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
 
         // Act
         AutoApplyEntries.RunHandleChosenEntriesForTest(
@@ -420,9 +368,9 @@ codeunit 90004 "Apply Payment Entry Tests"
 
         // Assert
         Assert.AreEqual(
-            0,
+            100,
             CapturedAppliedAmount,
-            'Applied amount should be zero when no entries exist.');
+            'Applied amount should be 100.');
 
         Assert.AreEqual(
             0,
@@ -433,6 +381,58 @@ codeunit 90004 "Apply Payment Entry Tests"
             CapturedDifferentCurrencies,
             'Different currencies should be FALSE.');
     end;
+
+
+    // TC02: No matching customer ledger entries
+
+    // [Test]
+    // procedure TC02_NoMatchingEntries_ReturnsZeroAmount()
+    // var
+    //     Customer: Record Customer;
+    //     CustLedgEntry: Record "Cust. Ledger Entry";
+    //     GenJnlLine: Record "Gen. Journal Line";
+    // begin
+    //     // Arrange
+    //     CreateTestCustomer(Customer);
+
+    //     PrepareApplyingJournalLine(
+    //         GenJnlLine,
+    //         Customer."No.",
+    //         'NO-MATCH-001',
+    //         -100,
+    //         '');
+
+    //     CustLedgEntry.SetRange(
+    //         "Customer No.", Customer."No.");
+
+    //     CustLedgEntry.SetRange(
+    //         "Applies-to ID", 'NO-MATCH-001');
+
+    //     CustLedgEntry.SetRange(Open, true);
+
+    //     // Act
+    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
+    //         CustLedgEntry,
+    //         GenJnlLine,
+    //         CapturedAppliedAmount,
+    //         CapturedPmtDiscAmount,
+    //         CapturedDifferentCurrencies);
+
+    //     // Assert
+    //     Assert.AreEqual(
+    //         0,
+    //         CapturedAppliedAmount,
+    //         'Applied amount should be zero when no entries exist.');
+
+    //     Assert.AreEqual(
+    //         0,
+    //         CapturedPmtDiscAmount,
+    //         'Payment discount should be zero.');
+
+    //     Assert.IsFalse(
+    //         CapturedDifferentCurrencies,
+    //         'Different currencies should be FALSE.');
+    // end;
 
 
     // // TC03: Partial application
