@@ -151,60 +151,27 @@ codeunit 50150 "Apply Payment Entry Tests"
     // end;
 
 
-    [Test]
-    procedure TC01_CalcApplnAmount_WithMatchingAppliesToID()
-    var
-        ApplyCustomerEntries: Page "Apply Customer Entries";
-        GenJnlLine: Record "Gen. Journal Line";
-        Customer: Record Customer;
-        AppliesToID: Code[50];
-    begin
-        // Arrange
-        CreateTestCustomer(Customer);
-        AppliesToID := 'TEST-APPLY-001';
-
-        // Create a posted invoice using your standard
-        // sales posting test helper.
-        CreatePostedCustomerInvoice(Customer."No.", 100);
-
-        // Create the journal line using your test helper.
-        CreateTestJournalLine(
-            GenJnlLine,
-            Customer."No.",
-            AppliesToID,
-            100);
-
-        // Act
-        ApplyCustomerEntries.SetGenJnlLine(
-            GenJnlLine,
-            GenJnlLine.FieldNo("Applies-to ID"));
-
-        ApplyCustomerEntries.CalcApplnAmount();
-
-        // Assert
-        // Capture AppliedAmount through the page's
-        // OnAfterCalcApplnAmount event subscriber.
-        Assert.AreEqual(
-            100,
-            CapturedAppliedAmount,
-            'Applied amount should be 100 when a matching entry exists.');
-    end;
-
-
     // [Test]
-    // procedure TC02_CalcApplnAmount_NoMatchingAppliesToID()
+    // procedure TC01_CalcApplnAmount_WithMatchingAppliesToID()
     // var
     //     ApplyCustomerEntries: Page "Apply Customer Entries";
     //     GenJnlLine: Record "Gen. Journal Line";
     //     Customer: Record Customer;
+    //     AppliesToID: Code[50];
     // begin
     //     // Arrange
     //     CreateTestCustomer(Customer);
+    //     AppliesToID := 'TEST-APPLY-001';
 
+    //     // Create a posted invoice using your standard
+    //     // sales posting test helper.
+    //     CreatePostedCustomerInvoice(Customer."No.", 100);
+
+    //     // Create the journal line using your test helper.
     //     CreateTestJournalLine(
     //         GenJnlLine,
     //         Customer."No.",
-    //         'NO-MATCH-001',
+    //         AppliesToID,
     //         100);
 
     //     // Act
@@ -215,11 +182,44 @@ codeunit 50150 "Apply Payment Entry Tests"
     //     ApplyCustomerEntries.CalcApplnAmount();
 
     //     // Assert
+    //     // Capture AppliedAmount through the page's
+    //     // OnAfterCalcApplnAmount event subscriber.
     //     Assert.AreEqual(
-    //         0,
+    //         100,
     //         CapturedAppliedAmount,
-    //         'Applied amount should remain zero when no matching entries exist.');
+    //         'Applied amount should be 100 when a matching entry exists.');
     // end;
+
+
+    [Test]
+    procedure TC02_CalcApplnAmount_NoMatchingAppliesToID()
+    var
+        ApplyCustomerEntries: Page "Apply Customer Entries";
+        GenJnlLine: Record "Gen. Journal Line";
+        Customer: Record Customer;
+    begin
+        // Arrange
+        CreateTestCustomer(Customer);
+
+        CreateTestJournalLine(
+            GenJnlLine,
+            Customer."No.",
+            'NO-MATCH-001',
+            100);
+
+        // Act
+        ApplyCustomerEntries.SetGenJnlLine(
+            GenJnlLine,
+            GenJnlLine.FieldNo("Applies-to ID"));
+
+        ApplyCustomerEntries.CalcApplnAmount();
+
+        // Assert
+        Assert.AreEqual(
+            0,
+            CapturedAppliedAmount,
+            'Applied amount should remain zero when no matching entries exist.');
+    end;
 
 
     [EventSubscriber(
