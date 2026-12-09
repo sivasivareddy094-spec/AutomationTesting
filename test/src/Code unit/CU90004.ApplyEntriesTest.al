@@ -247,13 +247,13 @@ codeunit 90004 "Apply Payment Entry Tests"
     // end;
 
 
-    local procedure CreateTestCustomer(var Customer: Record Customer)
-    begin
-        Customer.Init();
-        Customer."No." := 'TEST-CUST-001';
-        Customer.Name := 'Test Customer';
-        Customer.Insert(true);
-    end;
+    // local procedure CreateTestCustomer(var Customer: Record Customer)
+    // begin
+    //     Customer.Init();
+    //     Customer."No." := 'TEST-CUST-001';
+    //     Customer.Name := 'Test Customer';
+    //     Customer.Insert(true);
+    // end;
 
     // local procedure CreateTestJournalLine(
     //     var GenJnlLine: Record "Gen. Journal Line";
