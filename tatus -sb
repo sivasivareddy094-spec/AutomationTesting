@@ -1,0 +1,20 @@
+* [33m82944df[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m TC03_PartialApplication_ReturnsAppliedAmount
+* [33m37d6de9[m TC02_NoMatchingEntries_ReturnsZeroAmount
+* [33m80709a6[m TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmnt
+* [33m892410f[m TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmount
+* [33mf27f0cc[m TC02_NoMatchingEntries_ReturnsZeroAmount
+* [33m3a36ed1[m TC02_NoMatchingEntries_ReturnsZeroAmount
+* [33m6001294[m TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmount
+* [33m11d0e2f[m TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmount
+* [33mc264fd2[m TC02_CalcApplnAmount_NoMatchingAppliesToID
+* [33m2d861dd[m TC01_CalcApplnAmount_WithMatchingAppliesToID
+* [33m2ad0ff2[m TC02_DifferentCurrency_ApplicationNotAllowed_ReturnsFalse
+* [33m083330b[m TC01_SameCurrency_ReturnsTrue
+* [33mfcfa7f2[m TC01_SameCurrency_ReturnsTrue
+* [33m2820f53[m TC02_OpenCustomerLedgerEntry_ClearsAppliesToDocumentFields
+* [33m7ff3049[m TC02_OpenCustomerLedgerEntry_ClearsAppliesToDocumentFields
+* [33mb9780ce[m TC01_NoOpenCustomerLedgerEntry_ClearsAppliesToID
+* [33mec46c41[m TC01_NoOpenCustomerLedgerEntry_ClearsAppliesToID
+* [33me33c7a9[m TC01_NoOpenCustomerLedgerEntry_ClearsAppliesToID
+* [33m817e390[m Test_CreateRecurringChargesLASecurity_AgreementStatus
+* [33ma9ba407[m Test_AdditionalSecurityDeposit_CustomerFound
