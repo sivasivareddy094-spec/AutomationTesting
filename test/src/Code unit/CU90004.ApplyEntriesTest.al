@@ -156,7 +156,7 @@ codeunit 90004 "Apply Payment Entry Tests"
 
 
     [Test]
-    procedure TC01_CalcApplnAmount_WithMatchingAppliesToID()
+    procedure TC01_CalcApplnAmount_WithMatchingAppliesToID1()
     var
         ApplyCustomerEntries: Page "Apply Customer Entries";
         GenJnlLine: Record "Gen. Journal Line";
