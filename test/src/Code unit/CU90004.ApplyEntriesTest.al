@@ -155,46 +155,46 @@ codeunit 90004 "Apply Payment Entry Tests"
     // end;
 
 
-    // [Test]
-    // procedure TC01_CalcApplnAmount_WithMatchingAppliesToID()
-    // var
-    //     ApplyCustomerEntries: Page "Apply Customer Entries";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     Customer: Record Customer;
-    //     AppliesToID: Code[50];
-    // begin
-    //     BindSubscription(TestSubscriber);
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-    //     AppliesToID := 'TEST-APPLY-001';
+    [Test]
+    procedure TC01_CalcApplnAmount_WithMatchingAppliesToID()
+    var
+        ApplyCustomerEntries: Page "Apply Customer Entries";
+        GenJnlLine: Record "Gen. Journal Line";
+        Customer: Record Customer;
+        AppliesToID: Code[50];
+    begin
+        BindSubscription(TestSubscriber);
+        // Arrange
+        CreateTestCustomer(Customer);
+        AppliesToID := 'TEST-APPLY-001';
 
-    //     // Create a posted invoice using your standard
-    //     // sales posting test helper.
-    //     CreatePostedCustomerInvoice(Customer."No.", 100);
+        // Create a posted invoice using your standard
+        // sales posting test helper.
+        CreatePostedCustomerInvoice(Customer."No.", 100);
 
-    //     // Create the journal line using your test helper.
-    //     CreateTestJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         100);
+        // Create the journal line using your test helper.
+        CreateTestJournalLine(
+            GenJnlLine,
+            Customer."No.",
+            AppliesToID,
+            100);
 
-    //     // Act
-    //     ApplyCustomerEntries.SetGenJnlLine(
-    //         GenJnlLine,
-    //         GenJnlLine.FieldNo("Applies-to ID"));
+        // Act
+        ApplyCustomerEntries.SetGenJnlLine(
+            GenJnlLine,
+            GenJnlLine.FieldNo("Applies-to ID"));
 
-    //     ApplyCustomerEntries.CalcApplnAmount();
+        ApplyCustomerEntries.CalcApplnAmount();
 
-    //     // Assert
-    //     // Capture AppliedAmount through the page's
-    //     // OnAfterCalcApplnAmount event subscriber.
-    //     Assert.AreEqual(
-    //         100,
-    //         CapturedAppliedAmount,
-    //         'Applied amount should be 100 when a matching entry exists.');
-    //     UnbindSubscription(TestSubscriber);
-    // end;
+        // Assert
+        // Capture AppliedAmount through the page's
+        // OnAfterCalcApplnAmount event subscriber.
+        Assert.AreEqual(
+            100,
+            CapturedAppliedAmount,
+            'Applied amount should be 100 when a matching entry exists.');
+        UnbindSubscription(TestSubscriber);
+    end;
 
 
     // [Test]
@@ -324,332 +324,6 @@ codeunit 90004 "Apply Payment Entry Tests"
     // end;
 
     // TC01: Full application without payment discount
-
-    [Test]
-    procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmnt()
-    var
-        Customer: Record Customer;
-        CustLedgEntry: Record "Cust. Ledger Entry";
-        GenJnlLine: Record "Gen. Journal Line";
-        AppliesToID: Code[50];
-    begin
-        // Arrange
-        CreateTestCustomer(Customer);
-        AppliesToID := 'TEST-APPLY-001';
-
-        CreatePostedCustomerInvoice(
-            Customer."No.", 100, 'TEST-INV-001');
-
-        PrepareAppliedEntry(
-            CustLedgEntry,
-            Customer."No.",
-            'TEST-INV-001',
-            AppliesToID,
-            100);
-
-        PrepareApplyingJournalLine(
-            GenJnlLine,
-            Customer."No.",
-            AppliesToID,
-            -100,
-            '');
-
-        CustLedgEntry.SetRange("Customer No.", Customer."No.");
-        CustLedgEntry.SetRange(Open, true);
-        CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
-
-        // Act
-        AutoApplyEntries.RunHandleChosenEntriesForTest(
-            CustLedgEntry,
-            GenJnlLine,
-            CapturedAppliedAmount,
-            CapturedPmtDiscAmount,
-            CapturedDifferentCurrencies);
-
-        // Assert
-        Assert.AreEqual(
-            100,
-            CapturedAppliedAmount,
-            'Applied amount should be 100.');
-
-        Assert.AreEqual(
-            0,
-            CapturedPmtDiscAmount,
-            'Payment discount should be zero.');
-
-        Assert.IsFalse(
-            CapturedDifferentCurrencies,
-            'Different currencies should be FALSE.');
-    end;
-
-
-    // TC02: No matching customer ledger entries
-
-    // [Test]
-    // procedure TC02_NoMatchingEntries_ReturnsZeroAmount()
-    // var
-    //     Customer: Record Customer;
-    //     CustLedgEntry: Record "Cust. Ledger Entry";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-
-    //     PrepareApplyingJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         'NO-MATCH-001',
-    //         -100,
-    //         '');
-
-    //     CustLedgEntry.SetRange(
-    //         "Customer No.", Customer."No.");
-
-    //     CustLedgEntry.SetRange(
-    //         "Applies-to ID", 'NO-MATCH-001');
-
-    //     CustLedgEntry.SetRange(Open, true);
-
-    //     // Act
-    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
-    //         CustLedgEntry,
-    //         GenJnlLine,
-    //         CapturedAppliedAmount,
-    //         CapturedPmtDiscAmount,
-    //         CapturedDifferentCurrencies);
-
-    //     // Assert
-    //     Assert.AreEqual(
-    //         0,
-    //         CapturedAppliedAmount,
-    //         'Applied amount should be zero when no entries exist.');
-
-    //     Assert.AreEqual(
-    //         0,
-    //         CapturedPmtDiscAmount,
-    //         'Payment discount should be zero.');
-
-    //     Assert.IsFalse(
-    //         CapturedDifferentCurrencies,
-    //         'Different currencies should be FALSE.');
-    // end;
-
-
-    // // TC03: Partial application
-
-    // [Test]
-    // procedure TC03_PartialApplication_ReturnsAppliedAmount()
-    // var
-    //     Customer: Record Customer;
-    //     CustLedgEntry: Record "Cust. Ledger Entry";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     AppliesToID: Code[50];
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-    //     AppliesToID := 'TEST-APPLY-003';
-
-    //     CreatePostedCustomerInvoice(
-    //         Customer."No.", 100, 'TEST-INV-003');
-
-    //     PrepareAppliedEntry(
-    //         CustLedgEntry,
-    //         Customer."No.",
-    //         'TEST-INV-003',
-    //         AppliesToID,
-    //         40);
-
-    //     PrepareApplyingJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         -40,
-    //         '');
-
-    //     CustLedgEntry.SetRange("Customer No.", Customer."No.");
-    //     CustLedgEntry.SetRange(Open, true);
-    //     CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
-
-    //     // Act
-    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
-    //         CustLedgEntry,
-    //         GenJnlLine,
-    //         CapturedAppliedAmount,
-    //         CapturedPmtDiscAmount,
-    //         CapturedDifferentCurrencies);
-
-    //     // Assert
-    //     Assert.AreEqual(
-    //         40,
-    //         CapturedAppliedAmount,
-    //         'Applied amount should be 40 for partial application.');
-
-    //     Assert.AreEqual(
-    //         0,
-    //         CapturedPmtDiscAmount,
-    //         'Payment discount should be zero.');
-    // end;
-
-
-    // // TC04: Application with payment discount
-
-    // [Test]
-    // procedure TC04_ApplicationWithPaymentDiscount_ReturnsDiscount()
-    // var
-    //     Customer: Record Customer;
-    //     CustLedgEntry: Record "Cust. Ledger Entry";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     AppliesToID: Code[50];
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-    //     AppliesToID := 'TEST-APPLY-004';
-
-    //     // Create an invoice with payment discount terms.
-    //     // Invoice amount = 100
-    //     // Remaining payment discount = 2
-    //     CreatePostedCustomerInvoiceWithDiscount(
-    //         Customer."No.", 100, 2, 'TEST-INV-004');
-
-    //     PrepareAppliedEntry(
-    //         CustLedgEntry,
-    //         Customer."No.",
-    //         'TEST-INV-004',
-    //         AppliesToID,
-    //         98);
-
-    //     PrepareApplyingJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         -98,
-    //         '');
-
-    //     CustLedgEntry.SetRange("Customer No.", Customer."No.");
-    //     CustLedgEntry.SetRange(Open, true);
-    //     CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
-
-    //     // Act
-    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
-    //         CustLedgEntry,
-    //         GenJnlLine,
-    //         CapturedAppliedAmount,
-    //         CapturedPmtDiscAmount,
-    //         CapturedDifferentCurrencies);
-
-    //     // Assert
-    //     Assert.AreEqual(
-    //         100,
-    //         CapturedAppliedAmount,
-    //         'Applied amount should include the payment discount.');
-
-    //     Assert.AreEqual(
-    //         2,
-    //         CapturedPmtDiscAmount,
-    //         'Payment discount should be 2.');
-    // end;
-
-
-    // // TC05: Application with different currencies
-
-    // [Test]
-    // procedure TC05_DifferentCurrencies_ReturnsTrue()
-    // var
-    //     Customer: Record Customer;
-    //     CustLedgEntry: Record "Cust. Ledger Entry";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     AppliesToID: Code[50];
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-    //     AppliesToID := 'TEST-APPLY-005';
-
-    //     // Create and post invoice in EUR.
-    //     CreatePostedCustomerInvoiceInCurrency(
-    //         Customer."No.", 100, 'EUR', 'TEST-INV-005');
-
-    //     // Configure valid EUR-to-USD exchange rates
-    //     // for the journal posting date.
-
-    //     PrepareAppliedEntry(
-    //         CustLedgEntry,
-    //         Customer."No.",
-    //         'TEST-INV-005',
-    //         AppliesToID,
-    //         100);
-
-    //     PrepareApplyingJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         -100,
-    //         'USD');
-
-    //     CustLedgEntry.SetRange("Customer No.", Customer."No.");
-    //     CustLedgEntry.SetRange(Open, true);
-    //     CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
-
-    //     // Act
-    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
-    //         CustLedgEntry,
-    //         GenJnlLine,
-    //         CapturedAppliedAmount,
-    //         CapturedPmtDiscAmount,
-    //         CapturedDifferentCurrencies);
-
-    //     // Assert
-    //     Assert.IsTrue(
-    //         CapturedDifferentCurrencies,
-    //         'DifferentCurrenciesInAppln should be TRUE when currencies differ.');
-    // end;
-
-    local procedure CreateTestCustomer(var Customer: Record Customer)
-    begin
-        Customer.Init();
-        Customer."No." := 'TEST-CUST-001';
-        Customer.Name := 'Test Customer';
-        Customer.Insert(true);
-    end;
-
-    local procedure PrepareAppliedEntry(
-    var CustLedgEntry: Record "Cust. Ledger Entry";
-    CustomerNo: Code[20];
-    DocumentNo: Code[20];
-    AppliesToID: Code[50];
-    AmountToApply: Decimal)
-    begin
-        CustLedgEntry.Reset();
-        CustLedgEntry.SetRange("Customer No.", CustomerNo);
-        CustLedgEntry.SetRange("Document No.", DocumentNo);
-        CustLedgEntry.SetRange(Open, true);
-
-        if not CustLedgEntry.FindFirst() then
-            Error('Customer ledger entry %1 was not found.', DocumentNo);
-
-        CustLedgEntry.Validate("Applies-to ID", AppliesToID);
-        CustLedgEntry.Validate("Amount to Apply", AmountToApply);
-        CustLedgEntry.Modify(true);
-    end;
-
-    local procedure PrepareApplyingJournalLine(
-    var GenJnlLine: Record "Gen. Journal Line";
-    CustomerNo: Code[20];
-    AppliesToID: Code[50];
-    Amount: Decimal;
-    CurrencyCode: Code[10])
-    begin
-        GenJnlLine.Init();
-
-        GenJnlLine.Validate("Posting Date", WorkDate());
-        GenJnlLine.Validate("Document Type", GenJnlLine."Document Type"::Payment);
-        GenJnlLine.Validate("Document No.", 'TEST-PMT-001');
-        GenJnlLine.Validate("Account Type", GenJnlLine."Account Type"::Customer);
-        GenJnlLine.Validate("Account No.", CustomerNo);
-        GenJnlLine.Validate("Currency Code", CurrencyCode);
-        GenJnlLine.Validate(Amount, Amount);
-
-        GenJnlLine."Applies-to ID" := AppliesToID;
-    end;
 
 
 }
