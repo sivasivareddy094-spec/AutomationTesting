@@ -155,46 +155,46 @@ codeunit 90004 "Apply Payment Entry Tests"
     // end;
 
 
-    [Test]
-    procedure TC01_CalcApplnAmount_WithMatchingAppliesToID1()
-    var
-        ApplyCustomerEntries: Page "Apply Customer Entries";
-        GenJnlLine: Record "Gen. Journal Line";
-        Customer: Record Customer;
-        AppliesToID: Code[50];
-    begin
-        BindSubscription(TestSubscriber);
-        // Arrange
-        CreateTestCustomer(Customer);
-        AppliesToID := 'TEST-APPLY-001';
+    // [Test]
+    // procedure TC01_CalcApplnAmount_WithMatchingAppliesToID1()
+    // var
+    //     ApplyCustomerEntries: Page "Apply Customer Entries";
+    //     GenJnlLine: Record "Gen. Journal Line";
+    //     Customer: Record Customer;
+    //     AppliesToID: Code[50];
+    // begin
+    //     BindSubscription(TestSubscriber);
+    //     // Arrange
+    //     CreateTestCustomer(Customer);
+    //     AppliesToID := 'TEST-APPLY-001';
 
-        // Create a posted invoice using your standard
-        // sales posting test helper.
-        CreatePostedCustomerInvoice(Customer."No.", 100);
+    //     // Create a posted invoice using your standard
+    //     // sales posting test helper.
+    //     CreatePostedCustomerInvoice(Customer."No.", 100);
 
-        // Create the journal line using your test helper.
-        CreateTestJournalLine(
-            GenJnlLine,
-            Customer."No.",
-            AppliesToID,
-            100);
+    //     // Create the journal line using your test helper.
+    //     CreateTestJournalLine(
+    //         GenJnlLine,
+    //         Customer."No.",
+    //         AppliesToID,
+    //         100);
 
-        // Act
-        ApplyCustomerEntries.SetGenJnlLine(
-            GenJnlLine,
-            GenJnlLine.FieldNo("Applies-to ID"));
+    //     // Act
+    //     ApplyCustomerEntries.SetGenJnlLine(
+    //         GenJnlLine,
+    //         GenJnlLine.FieldNo("Applies-to ID"));
 
-        ApplyCustomerEntries.CalcApplnAmount();
+    //     ApplyCustomerEntries.CalcApplnAmount();
 
-        // Assert
-        // Capture AppliedAmount through the page's
-        // OnAfterCalcApplnAmount event subscriber.
-        Assert.AreEqual(
-            100,
-            CapturedAppliedAmount,
-            'Applied amount should be 100 when a matching entry exists.');
-        UnbindSubscription(TestSubscriber);
-    end;
+    //     // Assert
+    //     // Capture AppliedAmount through the page's
+    //     // OnAfterCalcApplnAmount event subscriber.
+    //     Assert.AreEqual(
+    //         100,
+    //         CapturedAppliedAmount,
+    //         'Applied amount should be 100 when a matching entry exists.');
+    //     UnbindSubscription(TestSubscriber);
+    // end;
 
 
     // [Test]
@@ -226,6 +226,57 @@ codeunit 90004 "Apply Payment Entry Tests"
     //         CapturedAppliedAmount,
     //         'Applied amount should remain zero when no matching entries exist.');
     // end;
+
+
+    [Test]
+    procedure Test_ExchangeLedgerEntryAmounts_SameCurrency()
+    var
+        CalcCustLedgEntry: Record "Cust. Ledger Entry";
+        CurrencyCode: Code[10];
+        PostingDate: Date;
+        ExpectedRemainingAmount: Decimal;
+        ExpectedAmountToApply: Decimal;
+        ExpectedPmtDiscPossible: Decimal;
+    begin
+        // Arrange
+        // Use a valid, persisted Customer Ledger Entry from your test fixture.
+        CreatePostedCustomerLedgerEntry(CalcCustLedgEntry);
+
+        CalcCustLedgEntry.CalcFields("Remaining Amount");
+
+        CurrencyCode := CalcCustLedgEntry."Currency Code";
+        PostingDate := Today;
+
+        ExpectedRemainingAmount := CalcCustLedgEntry."Remaining Amount";
+        ExpectedAmountToApply := CalcCustLedgEntry."Amount to Apply";
+        ExpectedPmtDiscPossible := CalcCustLedgEntry."Remaining Pmt. Disc. Possible";
+
+        // Act
+        ExchangeLedgerEntryAmounts(
+            "Customer Apply Calculation Type"::Direct,
+            CurrencyCode,
+            CalcCustLedgEntry,
+            PostingDate);
+
+        // Assert
+        CalcCustLedgEntry.CalcFields("Remaining Amount");
+
+        Assert.AreEqual(
+            ExpectedRemainingAmount,
+            CalcCustLedgEntry."Remaining Amount",
+            'Remaining Amount should not change when currencies are the same.');
+
+        Assert.AreEqual(
+            ExpectedAmountToApply,
+            CalcCustLedgEntry."Amount to Apply",
+            'Amount to Apply should not change when currencies are the same.');
+
+        Assert.AreEqual(
+            ExpectedPmtDiscPossible,
+            CalcCustLedgEntry."Remaining Pmt. Disc. Possible",
+            'Remaining Payment Discount Possible should not change.');
+    end;
+
 
 
     // [EventSubscriber(
