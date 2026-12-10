@@ -175,7 +175,7 @@ permissionset 50000 GeneratedPermission
         page "Licensee Agreement - Dataverse" = X,
         page "Studio List Customer" = X,
         page "temp testing" = X,
-        page "TEST CU" = X,
+        // page "TEST CU" = X,
         report "OPS-Balance Due" = X,
         tabledata "ACH Payment List" = RIMD,
         tabledata "UnApply Payment Buffer" = RIMD,
