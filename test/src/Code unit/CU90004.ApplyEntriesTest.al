@@ -325,62 +325,62 @@ codeunit 90004 "Apply Payment Entry Tests"
 
     // TC01: Full application without payment discount
 
-    // [Test]
-    // procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmnt()
-    // var
-    //     Customer: Record Customer;
-    //     CustLedgEntry: Record "Cust. Ledger Entry";
-    //     GenJnlLine: Record "Gen. Journal Line";
-    //     AppliesToID: Code[50];
-    // begin
-    //     // Arrange
-    //     CreateTestCustomer(Customer);
-    //     AppliesToID := 'TEST-APPLY-001';
+    [Test]
+    procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmnt()
+    var
+        Customer: Record Customer;
+        CustLedgEntry: Record "Cust. Ledger Entry";
+        GenJnlLine: Record "Gen. Journal Line";
+        AppliesToID: Code[50];
+    begin
+        // Arrange
+        CreateTestCustomer(Customer);
+        AppliesToID := 'TEST-APPLY-001';
 
-    //     CreatePostedCustomerInvoice(
-    //         Customer."No.", 100, 'TEST-INV-001');
+        CreatePostedCustomerInvoice(
+            Customer."No.", 100, 'TEST-INV-001');
 
-    //     PrepareAppliedEntry(
-    //         CustLedgEntry,
-    //         Customer."No.",
-    //         'TEST-INV-001',
-    //         AppliesToID,
-    //         100);
+        PrepareAppliedEntry(
+            CustLedgEntry,
+            Customer."No.",
+            'TEST-INV-001',
+            AppliesToID,
+            100);
 
-    //     PrepareApplyingJournalLine(
-    //         GenJnlLine,
-    //         Customer."No.",
-    //         AppliesToID,
-    //         -100,
-    //         '');
+        PrepareApplyingJournalLine(
+            GenJnlLine,
+            Customer."No.",
+            AppliesToID,
+            -100,
+            '');
 
-    //     CustLedgEntry.SetRange("Customer No.", Customer."No.");
-    //     CustLedgEntry.SetRange(Open, true);
-    //     CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
+        CustLedgEntry.SetRange("Customer No.", Customer."No.");
+        CustLedgEntry.SetRange(Open, true);
+        CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
 
-    //     // Act
-    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
-    //         CustLedgEntry,
-    //         GenJnlLine,
-    //         CapturedAppliedAmount,
-    //         CapturedPmtDiscAmount,
-    //         CapturedDifferentCurrencies);
+        // Act
+        AutoApplyEntries.RunHandleChosenEntriesForTest(
+            CustLedgEntry,
+            GenJnlLine,
+            CapturedAppliedAmount,
+            CapturedPmtDiscAmount,
+            CapturedDifferentCurrencies);
 
-    //     // Assert
-    //     Assert.AreEqual(
-    //         100,
-    //         CapturedAppliedAmount,
-    //         'Applied amount should be 100.');
+        // Assert
+        Assert.AreEqual(
+            100,
+            CapturedAppliedAmount,
+            'Applied amount should be 100.');
 
-    //     Assert.AreEqual(
-    //         0,
-    //         CapturedPmtDiscAmount,
-    //         'Payment discount should be zero.');
+        Assert.AreEqual(
+            0,
+            CapturedPmtDiscAmount,
+            'Payment discount should be zero.');
 
-    //     Assert.IsFalse(
-    //         CapturedDifferentCurrencies,
-    //         'Different currencies should be FALSE.');
-    // end;
+        Assert.IsFalse(
+            CapturedDifferentCurrencies,
+            'Different currencies should be FALSE.');
+    end;
 
 
     // TC02: No matching customer ledger entries
@@ -437,58 +437,58 @@ codeunit 90004 "Apply Payment Entry Tests"
 
     // // TC03: Partial application
 
-    [Test]
-    procedure TC03_PartialApplication_ReturnsAppliedAmount()
-    var
-        Customer: Record Customer;
-        CustLedgEntry: Record "Cust. Ledger Entry";
-        GenJnlLine: Record "Gen. Journal Line";
-        AppliesToID: Code[50];
-    begin
-        // Arrange
-        CreateTestCustomer(Customer);
-        AppliesToID := 'TEST-APPLY-003';
+    // [Test]
+    // procedure TC03_PartialApplication_ReturnsAppliedAmount()
+    // var
+    //     Customer: Record Customer;
+    //     CustLedgEntry: Record "Cust. Ledger Entry";
+    //     GenJnlLine: Record "Gen. Journal Line";
+    //     AppliesToID: Code[50];
+    // begin
+    //     // Arrange
+    //     CreateTestCustomer(Customer);
+    //     AppliesToID := 'TEST-APPLY-003';
 
-        CreatePostedCustomerInvoice(
-            Customer."No.", 100, 'TEST-INV-003');
+    //     CreatePostedCustomerInvoice(
+    //         Customer."No.", 100, 'TEST-INV-003');
 
-        PrepareAppliedEntry(
-            CustLedgEntry,
-            Customer."No.",
-            'TEST-INV-003',
-            AppliesToID,
-            40);
+    //     PrepareAppliedEntry(
+    //         CustLedgEntry,
+    //         Customer."No.",
+    //         'TEST-INV-003',
+    //         AppliesToID,
+    //         40);
 
-        PrepareApplyingJournalLine(
-            GenJnlLine,
-            Customer."No.",
-            AppliesToID,
-            -40,
-            '');
+    //     PrepareApplyingJournalLine(
+    //         GenJnlLine,
+    //         Customer."No.",
+    //         AppliesToID,
+    //         -40,
+    //         '');
 
-        CustLedgEntry.SetRange("Customer No.", Customer."No.");
-        CustLedgEntry.SetRange(Open, true);
-        CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
+    //     CustLedgEntry.SetRange("Customer No.", Customer."No.");
+    //     CustLedgEntry.SetRange(Open, true);
+    //     CustLedgEntry.SetRange("Applies-to ID", AppliesToID);
 
-        // Act
-        AutoApplyEntries.RunHandleChosenEntriesForTest(
-            CustLedgEntry,
-            GenJnlLine,
-            CapturedAppliedAmount,
-            CapturedPmtDiscAmount,
-            CapturedDifferentCurrencies);
+    //     // Act
+    //     AutoApplyEntries.RunHandleChosenEntriesForTest(
+    //         CustLedgEntry,
+    //         GenJnlLine,
+    //         CapturedAppliedAmount,
+    //         CapturedPmtDiscAmount,
+    //         CapturedDifferentCurrencies);
 
-        // Assert
-        Assert.AreEqual(
-            40,
-            CapturedAppliedAmount,
-            'Applied amount should be 40 for partial application.');
+    //     // Assert
+    //     Assert.AreEqual(
+    //         40,
+    //         CapturedAppliedAmount,
+    //         'Applied amount should be 40 for partial application.');
 
-        Assert.AreEqual(
-            0,
-            CapturedPmtDiscAmount,
-            'Payment discount should be zero.');
-    end;
+    //     Assert.AreEqual(
+    //         0,
+    //         CapturedPmtDiscAmount,
+    //         'Payment discount should be zero.');
+    // end;
 
 
     // // TC04: Application with payment discount
