@@ -326,7 +326,7 @@ codeunit 90004 "Apply Payment Entry Tests"
     // TC01: Full application without payment discount
 
     [Test]
-    procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmount()
+    procedure TC01_FullApplicationWithoutDiscount_ReturnsCorrectAmnt()
     var
         Customer: Record Customer;
         CustLedgEntry: Record "Cust. Ledger Entry";
