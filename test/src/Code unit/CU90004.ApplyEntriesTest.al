@@ -229,7 +229,7 @@ codeunit 90004 "Apply Payment Entry Tests"
 
 
     [Test]
-    procedure Test_ExchangeLedgerEntryAmounts_SameCurrency()
+    procedure Test_ExchangeLedgerEntryAmounts_SameCurrencyy()
     var
         CalcCustLedgEntry: Record "Cust. Ledger Entry";
         CurrencyCode: Code[10];
