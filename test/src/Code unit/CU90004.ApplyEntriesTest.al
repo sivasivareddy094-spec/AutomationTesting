@@ -240,7 +240,7 @@ codeunit 90004 "Apply Payment Entry Tests"
     begin
         // Arrange
         // Use a valid, persisted Customer Ledger Entry from your test fixture.
-        CreatePostedCustomerLedgerEntry(CalcCustLedgEntry);
+        CreateTestCustomerLedgerEntry(CalcCustLedgEntry);
 
         CalcCustLedgEntry.CalcFields("Remaining Amount");
 
@@ -337,28 +337,28 @@ codeunit 90004 "Apply Payment Entry Tests"
     //     GenJnlLine.Insert(true);
     // end;
 
-    // local procedure CreateTestCustomerLedgerEntry(
-    //     var CustLedgEntry: Record "Cust. Ledger Entry";
-    //     CustomerNo: Code[20];
-    //     AppliesToID: Code[50])
-    // begin
-    //     // Illustrative test fixture: normally create a posted invoice
-    //     // using the standard Sales test library instead of inserting
-    //     // a Customer Ledger Entry directly.
+    local procedure CreateTestCustomerLedgerEntry(
+        var CustLedgEntry: Record "Cust. Ledger Entry";
+        CustomerNo: Code[20];
+        AppliesToID: Code[50])
+    begin
+        // Illustrative test fixture: normally create a posted invoice
+        // using the standard Sales test library instead of inserting
+        // a Customer Ledger Entry directly.
 
-    //     CustLedgEntry.Init();
-    //     CustLedgEntry."Entry No." := 999999;
-    //     CustLedgEntry."Customer No." := CustomerNo;
-    //     CustLedgEntry."Posting Date" := WorkDate();
-    //     CustLedgEntry."Document Type" := CustLedgEntry."Document Type"::Invoice;
-    //     CustLedgEntry."Document No." := 'TEST-INV-001';
-    //     CustLedgEntry.Open := true;
-    //     CustLedgEntry."Remaining Amount" := 100;
-    //     CustLedgEntry."Amount to Apply" := 100;
-    //     CustLedgEntry."Applies-to ID" := AppliesToID;
+        CustLedgEntry.Init();
+        CustLedgEntry."Entry No." := 999999;
+        CustLedgEntry."Customer No." := CustomerNo;
+        CustLedgEntry."Posting Date" := WorkDate();
+        CustLedgEntry."Document Type" := CustLedgEntry."Document Type"::Invoice;
+        CustLedgEntry."Document No." := 'TEST-INV-001';
+        CustLedgEntry.Open := true;
+        CustLedgEntry."Remaining Amount" := 100;
+        CustLedgEntry."Amount to Apply" := 100;
+        CustLedgEntry."Applies-to ID" := AppliesToID;
 
-    //     CustLedgEntry.Insert(true);
-    // end;
+        CustLedgEntry.Insert(true);
+    end;
 
     // local procedure CreateSalonRepublicSetup()
     // var
@@ -373,8 +373,6 @@ codeunit 90004 "Apply Payment Entry Tests"
     //         SalonRepublicSetup.Insert(true);
     //     end;
     // end;
-
-    // TC01: Full application without payment discount
 
 
 }
