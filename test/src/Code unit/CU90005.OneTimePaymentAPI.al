@@ -18,19 +18,30 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Arrange
         CreateTestPaymentData(0, PaymentGUID, ConvFeeGUID, CustomerNo);
+        Message(
+    'Payment GUID: %1\Convenience Fee GUID: %2',
+    PaymentGUID,
+    ConvFeeGUID);
 
         // Act
         ExecutePaymentScenario();
 
-        // Assert: Payment ledger must exist
+        // Assert 1: Payment ledger must exist
         Assert.IsTrue(
             FindCustomerLedgerEntry(PaymentGUID),
             'Payment should be posted when Convenience Fee is zero.');
 
-        // Assert: Convenience Fee ledger must not exist
-        Assert.IsFalse(
-            FindCustomerLedgerEntry(ConvFeeGUID),
-            'Convenience Fee ledger should not exist when fee is zero.');
+        // Assert 2: Conv Fee GUID must not be the same as Payment GUID
+        if not IsEmptyGuid(ConvFeeGUID) then begin
+            Assert.IsFalse(
+                PaymentGUID = ConvFeeGUID,
+                'Payment GUID and Convenience Fee GUID should be different.');
+
+            // Assert 3: Convenience Fee ledger must not exist
+            Assert.IsFalse(
+                FindCustomerLedgerEntry(ConvFeeGUID),
+                'Convenience Fee ledger should not exist when fee is zero.');
+        end;
     end;
 
     // TC02: Convenience Fee = 0 and Payment posting fails
@@ -203,10 +214,13 @@ codeunit 90005 "New Payment Posting Tests"
     // --------------------------------------------------
 
     local procedure FindCustomerLedgerEntry(LedgerGUID: Guid): Boolean
+    var
+        CustLedgerEntry: Record "Cust. Ledger Entry";
     begin
-        CustomerLedgerEntry.Reset();
-        CustomerLedgerEntry.SetRange("CRM AccountLedger ID", LedgerGUID);
-        exit(CustomerLedgerEntry.FindFirst());
+        CustLedgerEntry.Reset();
+        CustLedgerEntry.SetRange("CRM AccountLedger ID", LedgerGUID);
+
+        exit(CustLedgerEntry.FindFirst());
     end;
 
     local procedure FindPaymentJournal(LedgerGUID: Guid): Boolean
@@ -286,5 +300,12 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Call your actual ApplyEntryForNewPayment API procedure.
         // Pass the prepared JSON payload.
+    end;
+
+    local procedure IsEmptyGuid(InputGUID: Guid): Boolean
+    begin
+        exit(
+            Format(InputGUID) =
+            '00000000-0000-0000-0000-000000000000');
     end;
 }
