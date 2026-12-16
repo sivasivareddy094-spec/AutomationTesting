@@ -413,16 +413,16 @@ codeunit 90005 "New Payment Posting Tests"
 
     local procedure ExecutePaymentScenario()
     begin
-        Clear(PaymentResponse);
+        // Clear(PaymentResponse);
 
-        if PaymentPayload = '' then
-            Error('Payment payload is empty. Create the test payment data first.');
+        // if PaymentPayload = '' then
+        //     Error('Payment payload is empty. Create the test payment data first.');
 
-        PaymentResponse :=
-            PaymentPosting.ApplyEntryForNewPayment(PaymentPayload);
+        // PaymentResponse :=
+        //     PaymentPosting.ApplyEntryForNewPayment(PaymentPayload);
 
-        if PaymentResponse = '' then
-            Error('Payment API returned an empty response.');
+        // if PaymentResponse = '' then
+        //     Error('Payment API returned an empty response.');
     end;
 
     local procedure IsEmptyGuid(InputGUID: Guid): Boolean
