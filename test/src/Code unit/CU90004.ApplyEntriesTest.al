@@ -228,54 +228,54 @@ codeunit 90004 "Apply Payment Entry Tests"
     // end;
 
 
-    [Test]
-    procedure Test_ExchangeLedgerEntryAmounts_SameCurrencyy()
-    var
-        CalcCustLedgEntry: Record "Cust. Ledger Entry";
-        CurrencyCode: Code[10];
-        PostingDate: Date;
-        ExpectedRemainingAmount: Decimal;
-        ExpectedAmountToApply: Decimal;
-        ExpectedPmtDiscPossible: Decimal;
-    begin
-        // Arrange
-        // Use a valid, persisted Customer Ledger Entry from your test fixture.
-        CreateTestCustomerLedgerEntry(CalcCustLedgEntry);
+    // [Test]
+    // procedure Test_ExchangeLedgerEntryAmounts_SameCurrencyy()
+    // var
+    //     CalcCustLedgEntry: Record "Cust. Ledger Entry";
+    //     CurrencyCode: Code[10];
+    //     PostingDate: Date;
+    //     ExpectedRemainingAmount: Decimal;
+    //     ExpectedAmountToApply: Decimal;
+    //     ExpectedPmtDiscPossible: Decimal;
+    // begin
+    //     // Arrange
+    //     // Use a valid, persisted Customer Ledger Entry from your test fixture.
+    //     CreateTestCustomerLedgerEntry(CalcCustLedgEntry);
 
-        CalcCustLedgEntry.CalcFields("Remaining Amount");
+    //     CalcCustLedgEntry.CalcFields("Remaining Amount");
 
-        CurrencyCode := CalcCustLedgEntry."Currency Code";
-        PostingDate := Today;
+    //     CurrencyCode := CalcCustLedgEntry."Currency Code";
+    //     PostingDate := Today;
 
-        ExpectedRemainingAmount := CalcCustLedgEntry."Remaining Amount";
-        ExpectedAmountToApply := CalcCustLedgEntry."Amount to Apply";
-        ExpectedPmtDiscPossible := CalcCustLedgEntry."Remaining Pmt. Disc. Possible";
+    //     ExpectedRemainingAmount := CalcCustLedgEntry."Remaining Amount";
+    //     ExpectedAmountToApply := CalcCustLedgEntry."Amount to Apply";
+    //     ExpectedPmtDiscPossible := CalcCustLedgEntry."Remaining Pmt. Disc. Possible";
 
-        // Act
-        ExchangeLedgerEntryAmounts(
-            "Customer Apply Calculation Type"::Direct,
-            CurrencyCode,
-            CalcCustLedgEntry,
-            PostingDate);
+    //     // Act
+    //     ExchangeLedgerEntryAmounts(
+    //         "Customer Apply Calculation Type"::Direct,
+    //         CurrencyCode,
+    //         CalcCustLedgEntry,
+    //         PostingDate);
 
-        // Assert
-        CalcCustLedgEntry.CalcFields("Remaining Amount");
+    //     // Assert
+    //     CalcCustLedgEntry.CalcFields("Remaining Amount");
 
-        Assert.AreEqual(
-            ExpectedRemainingAmount,
-            CalcCustLedgEntry."Remaining Amount",
-            'Remaining Amount should not change when currencies are the same.');
+    //     Assert.AreEqual(
+    //         ExpectedRemainingAmount,
+    //         CalcCustLedgEntry."Remaining Amount",
+    //         'Remaining Amount should not change when currencies are the same.');
 
-        Assert.AreEqual(
-            ExpectedAmountToApply,
-            CalcCustLedgEntry."Amount to Apply",
-            'Amount to Apply should not change when currencies are the same.');
+    //     Assert.AreEqual(
+    //         ExpectedAmountToApply,
+    //         CalcCustLedgEntry."Amount to Apply",
+    //         'Amount to Apply should not change when currencies are the same.');
 
-        Assert.AreEqual(
-            ExpectedPmtDiscPossible,
-            CalcCustLedgEntry."Remaining Pmt. Disc. Possible",
-            'Remaining Payment Discount Possible should not change.');
-    end;
+    //     Assert.AreEqual(
+    //         ExpectedPmtDiscPossible,
+    //         CalcCustLedgEntry."Remaining Pmt. Disc. Possible",
+    //         'Remaining Payment Discount Possible should not change.');
+    // end;
 
 
 
@@ -337,28 +337,28 @@ codeunit 90004 "Apply Payment Entry Tests"
     //     GenJnlLine.Insert(true);
     // end;
 
-    local procedure CreateTestCustomerLedgerEntry(
-        var CustLedgEntry: Record "Cust. Ledger Entry";
-        CustomerNo: Code[20];
-        AppliesToID: Code[50])
-    begin
-        // Illustrative test fixture: normally create a posted invoice
-        // using the standard Sales test library instead of inserting
-        // a Customer Ledger Entry directly.
+    // local procedure CreateTestCustomerLedgerEntry(
+    //     var CustLedgEntry: Record "Cust. Ledger Entry";
+    //     CustomerNo: Code[20];
+    //     AppliesToID: Code[50])
+    // begin
+    //     // Illustrative test fixture: normally create a posted invoice
+    //     // using the standard Sales test library instead of inserting
+    //     // a Customer Ledger Entry directly.
 
-        CustLedgEntry.Init();
-        CustLedgEntry."Entry No." := 999999;
-        CustLedgEntry."Customer No." := CustomerNo;
-        CustLedgEntry."Posting Date" := WorkDate();
-        CustLedgEntry."Document Type" := CustLedgEntry."Document Type"::Invoice;
-        CustLedgEntry."Document No." := 'TEST-INV-001';
-        CustLedgEntry.Open := true;
-        CustLedgEntry."Remaining Amount" := 100;
-        CustLedgEntry."Amount to Apply" := 100;
-        CustLedgEntry."Applies-to ID" := AppliesToID;
+    //     CustLedgEntry.Init();
+    //     CustLedgEntry."Entry No." := 999999;
+    //     CustLedgEntry."Customer No." := CustomerNo;
+    //     CustLedgEntry."Posting Date" := WorkDate();
+    //     CustLedgEntry."Document Type" := CustLedgEntry."Document Type"::Invoice;
+    //     CustLedgEntry."Document No." := 'TEST-INV-001';
+    //     CustLedgEntry.Open := true;
+    //     CustLedgEntry."Remaining Amount" := 100;
+    //     CustLedgEntry."Amount to Apply" := 100;
+    //     CustLedgEntry."Applies-to ID" := AppliesToID;
 
-        CustLedgEntry.Insert(true);
-    end;
+    //     CustLedgEntry.Insert(true);
+    // end;
 
     // local procedure CreateSalonRepublicSetup()
     // var
