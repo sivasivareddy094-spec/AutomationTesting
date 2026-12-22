@@ -12,7 +12,7 @@ codeunit 90005 "New Payment Posting Tests"
         PaymentResponse: Text;
 
         // Replace with your actual production codeunit name.
-        PaymentPosting: Codeunit "YOUR PRODUCTION CODEUNIT NAME";
+        PaymentPosting: Codeunit "API Management";
 
     // TC01: Convenience Fee = 0 and Payment posting succeeds
     [Test]
