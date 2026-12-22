@@ -16,31 +16,36 @@ codeunit 90005 "New Payment Posting Tests"
 
     // TC01: Convenience Fee = 0 and Payment posting succeeds
     [Test]
-    procedure PaymentPostedWhenConvenienceFeeIsZero()
+    procedure TC01_ZeroFee_PaymentPosted()
     var
         PaymentGUID: Guid;
         ConvFeeGUID: Guid;
-        CustomerNo: Code[20];
     begin
         // Arrange
-        CreateTestPaymentData(
-            0,
-            PaymentGUID,
-            ConvFeeGUID,
-            CustomerNo);
+        PaymentPayload :=
+            BuildPaymentPayload(
+                'C25570',
+                BankingAccountInfoGUID,
+                LicenseGUID,
+                0,
+                PaymentGUID,
+                ConvFeeGUID);
 
         // Act
         ExecutePaymentScenario();
 
-        // Assert: Payment must be posted
+        // Assert
         Assert.IsTrue(
             FindCustomerLedgerEntry(PaymentGUID),
-            'Payment should be posted when Convenience Fee is zero.');
+            'Payment ledger entry should exist.');
 
-        // Assert: Convenience Fee must not be posted
         Assert.IsFalse(
             FindCustomerLedgerEntry(ConvFeeGUID),
-            'Convenience Fee ledger should not exist when fee is zero.');
+            'No convenience fee ledger entry should exist.');
+
+        Assert.IsFalse(
+            FindPaymentJournal(PaymentGUID),
+            'Successfully posted payment journal should no longer exist.');
     end;
 
     // TC02: Convenience Fee = 0 and Payment posting fails
@@ -217,18 +222,40 @@ codeunit 90005 "New Payment Posting Tests"
         CustLedgerEntry: Record "Cust. Ledger Entry";
     begin
         CustLedgerEntry.Reset();
-        CustLedgerEntry.SetRange(
-            "CRM AccountLedger ID",
-            LedgerGUID);
+        CustLedgerEntry.SetRange("CRM AccountLedger ID", LedgerGUID);
 
         exit(CustLedgerEntry.FindFirst());
     end;
 
     local procedure FindPaymentJournal(LedgerGUID: Guid): Boolean
+    var
+        JournalLine: Record "Gen. Journal Line";
     begin
-        GenJournalLine.Reset();
-        GenJournalLine.SetRange("Account Ledger GUID CRM", LedgerGUID);
-        exit(GenJournalLine.FindFirst());
+        JournalLine.Reset();
+        JournalLine.SetRange("Account Ledger GUID CRM", LedgerGUID);
+
+        exit(JournalLine.FindFirst());
+    end;
+
+    local procedure AssertPaymentJournalDeleted(PaymentGUID: Guid)
+    begin
+        Assert.IsFalse(
+            FindPaymentJournal(PaymentGUID),
+            'Payment journal should have been deleted.');
+    end;
+
+    local procedure AssertConvenienceFeeJournalDeleted(ConvFeeGUID: Guid)
+    begin
+        Assert.IsFalse(
+            FindPaymentJournal(ConvFeeGUID),
+            'Convenience Fee journal should have been deleted.');
+    end;
+
+    local procedure AssertConvenienceFeeLedgerDeleted(ConvFeeGUID: Guid)
+    begin
+        Assert.IsFalse(
+            FindCustomerLedgerEntry(ConvFeeGUID),
+            'Convenience Fee ledger entry should have been deleted.');
     end;
 
     local procedure FindConvenienceFeeJournal(LedgerGUID: Guid): Boolean
@@ -413,22 +440,66 @@ codeunit 90005 "New Payment Posting Tests"
 
     local procedure ExecutePaymentScenario()
     begin
-        // Clear(PaymentResponse);
+        Clear(PaymentResponse);
 
-        // if PaymentPayload = '' then
-        //     Error('Payment payload is empty. Create the test payment data first.');
+        if PaymentPayload = '' then
+            Error('Payment payload is empty.');
 
-        // PaymentResponse :=
-        //     PaymentPosting.ApplyEntryForNewPayment(PaymentPayload);
+        PaymentResponse :=
+            PaymentPosting.ApplyEntryForNewPayment(PaymentPayload);
 
-        // if PaymentResponse = '' then
-        //     Error('Payment API returned an empty response.');
+        if PaymentResponse = '' then
+            Error('Payment API returned an empty response.');
     end;
 
-    local procedure IsEmptyGuid(InputGUID: Guid): Boolean
+    // local procedure IsEmptyGuid(InputGUID: Guid): Boolean
+    // begin
+    //     exit(
+    //         Format(InputGUID) =
+    //         '00000000-0000-0000-0000-000000000000');
+    // end;
+
+    local procedure BuildPaymentPayload(
+    CustomerNo: Code[20];
+    BankingAccountInfoGUID: Guid;
+    LicenseGUID: Guid;
+    ConvenienceFee: Decimal;
+    var PaymentGUID: Guid;
+    var ConvFeeGUID: Guid): Text
+    var
+        PaymentJson: JsonObject;
+        AppliesEntries: JsonArray;
+        Payload: Text;
     begin
-        exit(
-            Format(InputGUID) =
-            '00000000-0000-0000-0000-000000000000');
+        PaymentGUID := CreateGuid();
+        ConvFeeGUID := CreateGuid();
+
+        PaymentJson.Add('accountType', 'CUSTOMER');
+        PaymentJson.Add('accountNo', CustomerNo);
+        PaymentJson.Add('amount', -10);
+        PaymentJson.Add('postingDate', Format(Today, 0, 9));
+        PaymentJson.Add('Sr_Description', 'AUTOMATION TEST PAYMENT');
+
+        PaymentJson.Add('balaccountType', 'Bank Account');
+        PaymentJson.Add('balaccountNo', 'DEPOSITORY');
+
+        PaymentJson.Add('chargePaymentType', 'E-PAYMENT');
+        PaymentJson.Add('externalDocumentNo', 'TEST-ONE-TIME-PAYMENT');
+
+        PaymentJson.Add('license', Format(LicenseGUID));
+        PaymentJson.Add(
+            'bankingAccountInfo',
+            Format(BankingAccountInfoGUID));
+
+        PaymentJson.Add('convenienceFee', ConvenienceFee);
+
+        PaymentJson.Add('accountledgerID', Format(PaymentGUID));
+        PaymentJson.Add('convFeeLedgerId', Format(ConvFeeGUID));
+
+        PaymentJson.Add('appliesEntries', AppliesEntries);
+
+        PaymentJson.WriteTo(Payload);
+
+        exit(Payload);
     end;
 }
