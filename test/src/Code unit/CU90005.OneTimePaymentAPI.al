@@ -7,7 +7,6 @@ codeunit 90005 "New Payment Posting Tests"
         Assert: Codeunit "Library Assert";
 
     var
-        LibrarySales: Codeunit "Library - Sales";
         CustomerRec: Record Customer;
         CustomerLedgerEntry: Record "Cust. Ledger Entry";
         GenJournalLine: Record "Gen. Journal Line";
@@ -26,9 +25,13 @@ codeunit 90005 "New Payment Posting Tests"
         ConvFeeGUID: Guid;
         BankingAccountInfoGUID: Guid;
         LicenseGUID: Guid;
+        CustomerRec: Record Customer;
     begin
-        // Arrange
-        LibrarySales.CreateCustomer(CustomerRec);
+        // Arrange: Find an existing customer
+        CustomerRec.Reset();
+
+        if not CustomerRec.FindFirst() then
+            Error('No Customer record exists in the current company.');
 
         BankingAccountInfoGUID := CreateBankingAccountInfo();
 
