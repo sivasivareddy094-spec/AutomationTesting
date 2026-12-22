@@ -29,6 +29,7 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Arrange: Find an existing customer
         CustomerRec.Reset();
+        CreateSalonRepublicSetup();
 
         if not CustomerRec.FindFirst() then
             Error('No Customer record exists in the current company.');
@@ -407,5 +408,18 @@ codeunit 90005 "New Payment Posting Tests"
         BankingAccountInfo.Insert(true);
 
         exit(BankingAccountInfoGUID);
+    end;
+
+    local procedure CreateSalonRepublicSetup()
+    var
+        SalonRepublicSetup: Record "Salon Republic Setup";
+    begin
+        if SalonRepublicSetup.Get('') then
+            exit;
+
+        SalonRepublicSetup.Init();
+        SalonRepublicSetup."Primary Key" := '';
+
+        SalonRepublicSetup.Insert(true);
     end;
 }
