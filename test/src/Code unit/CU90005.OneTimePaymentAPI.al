@@ -40,11 +40,24 @@ codeunit 90005 "New Payment Posting Tests"
 
         // Act
         ExecutePaymentScenario();
+        // Diagnostic: identify whether payment was created or posted
+        if not FindCustomerLedgerEntry(PaymentGUID) then begin
+            if FindPaymentJournal(PaymentGUID) then
+                Error(
+                    'Payment journal was created but not posted. Payment GUID: %1. API Response: %2',
+                    PaymentGUID,
+                    PaymentResponse)
+            else
+                Error(
+                    'Payment ledger entry and payment journal were not found. Payment GUID: %1. API Response: %2',
+                    PaymentGUID,
+                    PaymentResponse);
+        end;
 
         // Assert
-        Assert.IsTrue(
-            FindCustomerLedgerEntry(PaymentGUID),
-            'Payment ledger entry should exist.');
+        // Assert.IsTrue(
+        //     FindCustomerLedgerEntry(PaymentGUID),
+        //     'Payment ledger entry should exist.');
 
         Assert.IsFalse(
             FindCustomerLedgerEntry(ConvFeeGUID),
