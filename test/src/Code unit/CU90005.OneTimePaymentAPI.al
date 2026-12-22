@@ -20,12 +20,19 @@ codeunit 90005 "New Payment Posting Tests"
     var
         PaymentGUID: Guid;
         ConvFeeGUID: Guid;
+        BankingAccountInfo: Record "Banking Account Info";
+        LicenseGUID: Guid;
     begin
         // Arrange
+        if not BankingAccountInfo.FindFirst() then
+            Error('Banking Account Info record does not exist.');
+
+        Clear(LicenseGUID);
+
         PaymentPayload :=
             BuildPaymentPayload(
                 'C25570',
-                BankingAccountInfoGUID,
+                BankingAccountInfo.SystemId,
                 LicenseGUID,
                 0,
                 PaymentGUID,
@@ -285,130 +292,130 @@ codeunit 90005 "New Payment Posting Tests"
     // Implement these using your existing BC test setup.
     // --------------------------------------------------
 
-    local procedure CreateTestPaymentData(
-    ConvenienceFee: Decimal;
-    var PaymentGUID: Guid;
-    var ConvFeeGUID: Guid;
-    var CustomerNo: Code[20])
-    var
-        CustomerRec: Record Customer;
-        SalonSetup: Record "Salon Republic Setup";
-        SourceCodeSetup: Record "Source Code Setup";
-        GenJournalBatch: Record "Gen. Journal Batch";
-        BankAccountInfo: Record "Banking Account Info";
-        PaymentJson: JsonObject;
-        AppliesEntries: JsonArray;
-        EmptyGUID: Guid;
-    begin
-        // 1. Generate unique GUIDs
-        PaymentGUID := CreateGuid();
-        ConvFeeGUID := CreateGuid();
+    // local procedure CreateTestPaymentData(
+    // ConvenienceFee: Decimal;
+    // var PaymentGUID: Guid;
+    // var ConvFeeGUID: Guid;
+    // var CustomerNo: Code[20])
+    // var
+    //     CustomerRec: Record Customer;
+    //     SalonSetup: Record "Salon Republic Setup";
+    //     SourceCodeSetup: Record "Source Code Setup";
+    //     GenJournalBatch: Record "Gen. Journal Batch";
+    //     BankAccountInfo: Record "Banking Account Info";
+    //     PaymentJson: JsonObject;
+    //     AppliesEntries: JsonArray;
+    //     EmptyGUID: Guid;
+    // begin
+    //     // 1. Generate unique GUIDs
+    //     PaymentGUID := CreateGuid();
+    //     ConvFeeGUID := CreateGuid();
 
-        // 2. Validate GUIDs
-        Assert.IsFalse(
-            IsEmptyGuid(PaymentGUID),
-            'Payment GUID was not generated.');
+    //     // 2. Validate GUIDs
+    //     Assert.IsFalse(
+    //         IsEmptyGuid(PaymentGUID),
+    //         'Payment GUID was not generated.');
 
-        Assert.IsFalse(
-            IsEmptyGuid(ConvFeeGUID),
-            'Convenience Fee GUID was not generated.');
+    //     Assert.IsFalse(
+    //         IsEmptyGuid(ConvFeeGUID),
+    //         'Convenience Fee GUID was not generated.');
 
-        Assert.IsFalse(
-            PaymentGUID = ConvFeeGUID,
-            'Payment GUID and Convenience Fee GUID must be different.');
+    //     Assert.IsFalse(
+    //         PaymentGUID = ConvFeeGUID,
+    //         'Payment GUID and Convenience Fee GUID must be different.');
 
-        // 3. Get an existing customer
-        CustomerRec.Reset();
+    //     // 3. Get an existing customer
+    //     CustomerRec.Reset();
 
-        if not CustomerRec.FindFirst() then
-            Error('No Customer exists. Create a test Customer first.');
+    //     if not CustomerRec.FindFirst() then
+    //         Error('No Customer exists. Create a test Customer first.');
 
-        CustomerNo := CustomerRec."No.";
+    //     CustomerNo := CustomerRec."No.";
 
-        // 4. Validate Salon Republic Setup
-        if not SalonSetup.Get() then
-            Error('Salon Republic Setup does not exist.');
+    //     // 4. Validate Salon Republic Setup
+    //     if not SalonSetup.Get() then
+    //         Error('Salon Republic Setup does not exist.');
 
-        SalonSetup.TestField("New Payment Template");
-        SalonSetup.TestField("New Payment Batch");
-        SalonSetup.TestField("Epay Conv. Fee Template");
-        SalonSetup.TestField("Epay Conv. Fee Batch");
+    //     SalonSetup.TestField("New Payment Template");
+    //     SalonSetup.TestField("New Payment Batch");
+    //     SalonSetup.TestField("Epay Conv. Fee Template");
+    //     SalonSetup.TestField("Epay Conv. Fee Batch");
 
-        if not SalonSetup."Auto Post New Payment" then
-            Error('Enable Auto Post New Payment before running this test.');
+    //     if not SalonSetup."Auto Post New Payment" then
+    //         Error('Enable Auto Post New Payment before running this test.');
 
-        // 5. Validate Source Code Setup
-        if not SourceCodeSetup.Get() then
-            Error('Source Code Setup does not exist.');
+    //     // 5. Validate Source Code Setup
+    //     if not SourceCodeSetup.Get() then
+    //         Error('Source Code Setup does not exist.');
 
-        SourceCodeSetup.TestField("Cash Receipt Journal");
+    //     SourceCodeSetup.TestField("Cash Receipt Journal");
 
-        // 6. Validate New Payment Journal Batch
-        if not GenJournalBatch.Get(
-            SalonSetup."New Payment Template",
-            SalonSetup."New Payment Batch")
-        then
-            Error('New Payment Journal Batch does not exist.');
+    //     // 6. Validate New Payment Journal Batch
+    //     if not GenJournalBatch.Get(
+    //         SalonSetup."New Payment Template",
+    //         SalonSetup."New Payment Batch")
+    //     then
+    //         Error('New Payment Journal Batch does not exist.');
 
-        GenJournalBatch.TestField("Bal. Account Type");
-        GenJournalBatch.TestField("Bal. Account No.");
+    //     GenJournalBatch.TestField("Bal. Account Type");
+    //     GenJournalBatch.TestField("Bal. Account No.");
 
-        // 7. Get an existing Banking Account Info record
-        if not BankAccountInfo.FindFirst() then
-            Error('Banking Account Info record does not exist.');
+    //     // 7. Get an existing Banking Account Info record
+    //     if not BankAccountInfo.FindFirst() then
+    //         Error('Banking Account Info record does not exist.');
 
-        // 8. Construct payment JSON
-        PaymentJson.Add('accountType', 'Customer');
-        PaymentJson.Add('accountNo', CustomerNo);
+    //     // 8. Construct payment JSON
+    //     PaymentJson.Add('accountType', 'Customer');
+    //     PaymentJson.Add('accountNo', CustomerNo);
 
-        PaymentJson.Add('amount', 100);
-        PaymentJson.Add('postingDate', Format(Today, 0, 9));
+    //     PaymentJson.Add('amount', 100);
+    //     PaymentJson.Add('postingDate', Format(Today, 0, 9));
 
-        PaymentJson.Add(
-            'Sr_Description',
-            'TEST PAYMENT - ZERO CONVENIENCE FEE');
+    //     PaymentJson.Add(
+    //         'Sr_Description',
+    //         'TEST PAYMENT - ZERO CONVENIENCE FEE');
 
-        PaymentJson.Add(
-            'balaccountType',
-            Format(GenJournalBatch."Bal. Account Type"));
+    //     PaymentJson.Add(
+    //         'balaccountType',
+    //         Format(GenJournalBatch."Bal. Account Type"));
 
-        PaymentJson.Add(
-            'balaccountNo',
-            GenJournalBatch."Bal. Account No.");
+    //     PaymentJson.Add(
+    //         'balaccountNo',
+    //         GenJournalBatch."Bal. Account No.");
 
-        PaymentJson.Add('chargePaymentType', 'E-PAYMENT');
-        PaymentJson.Add('externalDocumentNo', 'TEST-PAYMENT-001');
+    //     PaymentJson.Add('chargePaymentType', 'E-PAYMENT');
+    //     PaymentJson.Add('externalDocumentNo', 'TEST-PAYMENT-001');
 
-        // No License is required for this test
-        PaymentJson.Add('license', Format(EmptyGUID));
+    //     // No License is required for this test
+    //     PaymentJson.Add('license', Format(EmptyGUID));
 
-        // Banking Account Info GUID
-        PaymentJson.Add(
-            'bankingAccountInfo',
-            Format(BankAccountInfo.SystemId));
+    //     // Banking Account Info GUID
+    //     PaymentJson.Add(
+    //         'bankingAccountInfo',
+    //         Format(BankAccountInfo.SystemId));
 
-        // 9. Convenience Fee = zero
-        PaymentJson.Add('convenienceFee', ConvenienceFee);
+    //     // 9. Convenience Fee = zero
+    //     PaymentJson.Add('convenienceFee', ConvenienceFee);
 
-        // 10. Payment and Convenience Fee GUIDs
-        PaymentJson.Add(
-            'accountledgerID',
-            Format(PaymentGUID));
+    //     // 10. Payment and Convenience Fee GUIDs
+    //     PaymentJson.Add(
+    //         'accountledgerID',
+    //         Format(PaymentGUID));
 
-        PaymentJson.Add(
-            'convFeeLedgerId',
-            Format(ConvFeeGUID));
+    //     PaymentJson.Add(
+    //         'convFeeLedgerId',
+    //         Format(ConvFeeGUID));
 
-        // 11. No applied entries for this test
-        PaymentJson.Add('appliesEntries', AppliesEntries);
+    //     // 11. No applied entries for this test
+    //     PaymentJson.Add('appliesEntries', AppliesEntries);
 
-        // 12. Convert JSON object into Text
-        PaymentJson.WriteTo(PaymentPayload);
+    //     // 12. Convert JSON object into Text
+    //     PaymentJson.WriteTo(PaymentPayload);
 
-        Assert.IsTrue(
-            PaymentPayload <> '',
-            'Payment JSON payload was not generated.');
-    end;
+    //     Assert.IsTrue(
+    //         PaymentPayload <> '',
+    //         'Payment JSON payload was not generated.');
+    // end;
 
     local procedure CreateFailingPaymentData(
         ConvenienceFee: Decimal;
@@ -452,12 +459,12 @@ codeunit 90005 "New Payment Posting Tests"
             Error('Payment API returned an empty response.');
     end;
 
-    // local procedure IsEmptyGuid(InputGUID: Guid): Boolean
-    // begin
-    //     exit(
-    //         Format(InputGUID) =
-    //         '00000000-0000-0000-0000-000000000000');
-    // end;
+    local procedure IsEmptyGuid(InputGUID: Guid): Boolean
+    begin
+        exit(
+            Format(InputGUID) =
+            '00000000-0000-0000-0000-000000000000');
+    end;
 
     local procedure BuildPaymentPayload(
     CustomerNo: Code[20];
