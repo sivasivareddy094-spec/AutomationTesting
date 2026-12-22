@@ -20,19 +20,19 @@ codeunit 90005 "New Payment Posting Tests"
     var
         PaymentGUID: Guid;
         ConvFeeGUID: Guid;
-        BankingAccountInfo: Record "Banking Account Info";
+        BankingAccountInfoGUID: Guid;
         LicenseGUID: Guid;
     begin
         // Arrange
-        if not BankingAccountInfo.FindFirst() then
-            Error('Banking Account Info record does not exist.');
+        BankingAccountInfoGUID := CreateBankingAccountInfo();
 
+        // Empty License GUID is allowed by the production code.
         Clear(LicenseGUID);
 
         PaymentPayload :=
             BuildPaymentPayload(
                 'C25570',
-                BankingAccountInfo.SystemId,
+                BankingAccountInfoGUID,
                 LicenseGUID,
                 0,
                 PaymentGUID,
@@ -54,7 +54,6 @@ codeunit 90005 "New Payment Posting Tests"
             FindPaymentJournal(PaymentGUID),
             'Successfully posted payment journal should no longer exist.');
     end;
-
     // TC02: Convenience Fee = 0 and Payment posting fails
     // [Test]
     // procedure PaymentNotPostedWhenZeroFeePaymentFails()
@@ -508,5 +507,27 @@ codeunit 90005 "New Payment Posting Tests"
         PaymentJson.WriteTo(Payload);
 
         exit(Payload);
+    end;
+
+    local procedure CreateBankingAccountInfo(): Guid
+    var
+        BankingAccountInfo: Record "Banking Account Info";
+        BankingAccountInfoGUID: Guid;
+    begin
+        BankingAccountInfo.Init();
+
+        BankingAccountInfoGUID := CreateGuid();
+
+        // Set the custom primary key
+        BankingAccountInfo.sr_bankingaccountinfoId := BankingAccountInfoGUID;
+
+        BankingAccountInfo.sr_accountname := 'AUTOMATION TEST ACCOUNT';
+        BankingAccountInfo.sr_accountnickname := 'TEST ACCOUNT';
+        BankingAccountInfo.sr_bankname := 'TEST BANK';
+        BankingAccountInfo.sr_OneTimePayment := true;
+
+        BankingAccountInfo.Insert(true);
+
+        exit(BankingAccountInfoGUID);
     end;
 }
