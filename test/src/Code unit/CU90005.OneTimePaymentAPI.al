@@ -29,7 +29,7 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Arrange: Find an existing customer
         CustomerRec.Reset();
-        CreateSalonRepublicSetup();
+        CreateSalonRepublicSetup('CASHRCPT', 'NEWPAYMEN');
 
         if not CustomerRec.FindFirst() then
             Error('No Customer record exists in the current company.');
@@ -410,16 +410,32 @@ codeunit 90005 "New Payment Posting Tests"
         exit(BankingAccountInfoGUID);
     end;
 
-    local procedure CreateSalonRepublicSetup()
+    local procedure CreateSalonRepublicSetup(
+     PaymentTemplateName: Code[20];
+     PaymentBatchName: Code[20])
     var
         SalonRepublicSetup: Record "Salon Republic Setup";
+        GenJournalTemplate: Record "Gen. Journal Template";
+        GenJournalBatch: Record "Gen. Journal Batch";
     begin
-        if SalonRepublicSetup.Get('') then
-            exit;
+        if not GenJournalTemplate.Get(PaymentTemplateName) then
+            Error('General Journal Template %1 does not exist.', PaymentTemplateName);
 
-        SalonRepublicSetup.Init();
-        SalonRepublicSetup."Primary Key" := '';
+        if not GenJournalBatch.Get(PaymentTemplateName, PaymentBatchName) then
+            Error(
+                'General Journal Batch %1 does not exist for template %2.',
+                PaymentBatchName,
+                PaymentTemplateName);
 
-        SalonRepublicSetup.Insert(true);
+        if not SalonRepublicSetup.Get('') then begin
+            SalonRepublicSetup.Init();
+            SalonRepublicSetup."Primary Key" := '';
+            SalonRepublicSetup.Insert(true);
+        end;
+
+        SalonRepublicSetup.Get('');
+        SalonRepublicSetup.Validate("New Payment Template", PaymentTemplateName);
+        SalonRepublicSetup.Validate("New Payment Batch", PaymentBatchName);
+        SalonRepublicSetup.Modify(true);
     end;
 }
