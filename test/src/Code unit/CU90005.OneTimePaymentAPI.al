@@ -10,6 +10,7 @@ codeunit 90005 "New Payment Posting Tests"
         PaymentPayload: Text;
         PaymentResponse: Text;
         PaymentPosting: Codeunit "API Management";
+        BankAccountRec: Record "Bank Account";
 
     // TC01: Convenience Fee = 0 and Payment posting succeeds
     [Test]
@@ -32,15 +33,18 @@ codeunit 90005 "New Payment Posting Tests"
         BankingAccountInfoGUID := CreateBankingAccountInfo();
 
         Clear(LicenseGUID);
+        if not BankAccountRec.FindFirst() then
+            Error('No Bank Account exists in the current company.');
 
         PaymentPayload :=
-            BuildPaymentPayload(
-                CustomerRec."No.",
-                BankingAccountInfoGUID,
-                LicenseGUID,
-                0,
-                PaymentGUID,
-                ConvFeeGUID);
+    BuildPaymentPayload(
+        CustomerRec."No.",
+        BankAccountRec."No.",
+        BankingAccountInfoGUID,
+        LicenseGUID,
+        0,
+        PaymentGUID,
+        ConvFeeGUID);
 
         // Act
         ExecutePaymentScenario();
@@ -340,12 +344,13 @@ codeunit 90005 "New Payment Posting Tests"
     // end;
 
     local procedure BuildPaymentPayload(
-    CustomerNo: Code[20];
-    BankingAccountInfoGUID: Guid;
-    LicenseGUID: Guid;
-    ConvenienceFee: Decimal;
-    var PaymentGUID: Guid;
-    var ConvFeeGUID: Guid): Text
+     CustomerNo: Code[20];
+     BankAccountNo: Code[20];
+     BankingAccountInfoGUID: Guid;
+     LicenseGUID: Guid;
+     ConvenienceFee: Decimal;
+     var PaymentGUID: Guid;
+     var ConvFeeGUID: Guid): Text
     var
         PaymentJson: JsonObject;
         AppliesEntries: JsonArray;
@@ -361,7 +366,7 @@ codeunit 90005 "New Payment Posting Tests"
         PaymentJson.Add('Sr_Description', 'AUTOMATION TEST PAYMENT');
 
         PaymentJson.Add('balaccountType', 'Bank Account');
-        PaymentJson.Add('balaccountNo', 'DEPOSITORY');
+        PaymentJson.Add('balaccountNo', BankAccountNo);
 
         PaymentJson.Add('chargePaymentType', 'E-PAYMENT');
         PaymentJson.Add('externalDocumentNo', 'TEST-ONE-TIME-PAYMENT');
