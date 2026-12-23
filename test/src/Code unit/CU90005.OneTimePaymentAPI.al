@@ -29,7 +29,7 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Arrange: Find an existing customer
         CustomerRec.Reset();
-        CreateSalonRepublicSetup('CASHRCPT', 'NEWPAYMEN');
+        CreateSalonRepublicSetup();
 
         if not CustomerRec.FindFirst() then
             Error('No Customer record exists in the current company.');
@@ -410,32 +410,35 @@ codeunit 90005 "New Payment Posting Tests"
         exit(BankingAccountInfoGUID);
     end;
 
-    local procedure CreateSalonRepublicSetup(
-     PaymentTemplateName: Code[20];
-     PaymentBatchName: Code[20])
+    local procedure CreateSalonRepublicSetup()
     var
         SalonRepublicSetup: Record "Salon Republic Setup";
         GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
     begin
-        if not GenJournalTemplate.Get(PaymentTemplateName) then
-            Error('General Journal Template %1 does not exist.', PaymentTemplateName);
+        // Check Journal Template
+        if not GenJournalTemplate.Get('CASHRCPT') then
+            Error('Journal Template CASHRCPT does not exist.');
 
-        if not GenJournalBatch.Get(PaymentTemplateName, PaymentBatchName) then
-            Error(
-                'General Journal Batch %1 does not exist for template %2.',
-                PaymentBatchName,
-                PaymentTemplateName);
+        // Create Journal Batch if it does not exist
+        if not GenJournalBatch.Get('CASHRCPT', 'NEWPAYMEN') then begin
+            GenJournalBatch.Init();
+            GenJournalBatch."Journal Template Name" := 'CASHRCPT';
+            GenJournalBatch.Name := 'NEWPAYMEN';
+            GenJournalBatch.Insert(true);
+        end;
 
+        // Create Salon Republic Setup if missing
         if not SalonRepublicSetup.Get('') then begin
             SalonRepublicSetup.Init();
             SalonRepublicSetup."Primary Key" := '';
             SalonRepublicSetup.Insert(true);
         end;
 
+        // Update Payment Setup
         SalonRepublicSetup.Get('');
-        SalonRepublicSetup.Validate("New Payment Template", PaymentTemplateName);
-        SalonRepublicSetup.Validate("New Payment Batch", PaymentBatchName);
+        SalonRepublicSetup.Validate("New Payment Template", 'CASHRCPT');
+        SalonRepublicSetup.Validate("New Payment Batch", 'NEWPAYMEN');
         SalonRepublicSetup.Modify(true);
     end;
 }
