@@ -24,6 +24,7 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Arrange
         CreateSalonRepublicSetup();
+        CreatePaymentMethod
 
         CustomerRec.Reset();
 
@@ -462,5 +463,17 @@ codeunit 90005 "New Payment Posting Tests"
         SalonRepublicSetup.Validate("Auto Post New Payment", true);
 
         SalonRepublicSetup.Modify(true);
+    end;
+
+    local procedure CreatePaymentMethod()
+    var
+        PaymentMethod: Record "Payment Method";
+    begin
+        if not PaymentMethod.Get('E-PAYMENT') then begin
+            PaymentMethod.Init();
+            PaymentMethod.Code := 'E-PAYMENT';
+            PaymentMethod.Description := 'Electronic Payment';
+            PaymentMethod.Insert(true);
+        end;
     end;
 }
