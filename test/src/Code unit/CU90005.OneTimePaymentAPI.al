@@ -5,16 +5,10 @@ codeunit 90005 "New Payment Posting Tests"
 
     var
         Assert: Codeunit "Library Assert";
-
-    var
-        CustomerRec: Record Customer;
         CustomerLedgerEntry: Record "Cust. Ledger Entry";
         GenJournalLine: Record "Gen. Journal Line";
-
         PaymentPayload: Text;
         PaymentResponse: Text;
-
-        // Replace with your actual production codeunit name.
         PaymentPosting: Codeunit "API Management";
 
     // TC01: Convenience Fee = 0 and Payment posting succeeds
@@ -27,9 +21,10 @@ codeunit 90005 "New Payment Posting Tests"
         LicenseGUID: Guid;
         CustomerRec: Record Customer;
     begin
-        // Arrange: Find an existing customer
-        CustomerRec.Reset();
+        // Arrange
         CreateSalonRepublicSetup();
+
+        CustomerRec.Reset();
 
         if not CustomerRec.FindFirst() then
             Error('No Customer record exists in the current company.');
@@ -337,12 +332,12 @@ codeunit 90005 "New Payment Posting Tests"
             Error('Payment API returned an empty response.');
     end;
 
-    local procedure IsEmptyGuid(InputGUID: Guid): Boolean
-    begin
-        exit(
-            Format(InputGUID) =
-            '00000000-0000-0000-0000-000000000000');
-    end;
+    // local procedure IsEmptyGuid(InputGUID: Guid): Boolean
+    // begin
+    //     exit(
+    //         Format(InputGUID) =
+    //         '00000000-0000-0000-0000-000000000000');
+    // end;
 
     local procedure BuildPaymentPayload(
     CustomerNo: Code[20];
@@ -415,18 +410,35 @@ codeunit 90005 "New Payment Posting Tests"
         SalonRepublicSetup: Record "Salon Republic Setup";
         GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
     begin
         // Check Journal Template
         if not GenJournalTemplate.Get('CASHRCPT') then
             Error('Journal Template CASHRCPT does not exist.');
 
-        // Create Journal Batch if it does not exist
+        // Check No. Series
+        if not NoSeries.Get('GJNL-RCPT') then
+            Error('No. Series GJNL-RCPT does not exist.');
+
+        // Check No. Series Line
+        NoSeriesLine.Reset();
+        NoSeriesLine.SetRange("Series Code", 'GJNL-RCPT');
+
+        if not NoSeriesLine.FindFirst() then
+            Error('No. Series Line does not exist for GJNL-RCPT.');
+
+        // Create Journal Batch if missing
         if not GenJournalBatch.Get('CASHRCPT', 'NEWPAYMEN') then begin
             GenJournalBatch.Init();
             GenJournalBatch."Journal Template Name" := 'CASHRCPT';
             GenJournalBatch.Name := 'NEWPAYMEN';
             GenJournalBatch.Insert(true);
         end;
+
+        // Configure Journal Batch
+        GenJournalBatch.Validate("No. Series", 'GJNL-RCPT');
+        GenJournalBatch.Modify(true);
 
         // Create Salon Republic Setup if missing
         if not SalonRepublicSetup.Get('') then begin
@@ -435,10 +447,15 @@ codeunit 90005 "New Payment Posting Tests"
             SalonRepublicSetup.Insert(true);
         end;
 
-        // Update Payment Setup
+        // Configure Payment Setup
         SalonRepublicSetup.Get('');
+
         SalonRepublicSetup.Validate("New Payment Template", 'CASHRCPT');
         SalonRepublicSetup.Validate("New Payment Batch", 'NEWPAYMEN');
+
+        // Enable automatic payment posting for TC01
+        SalonRepublicSetup.Validate("Auto Post New Payment", true);
+
         SalonRepublicSetup.Modify(true);
     end;
 }
