@@ -29,7 +29,7 @@ codeunit 90005 "New Payment Posting Tests"
     begin
         // Arrange: Find an existing customer
         CustomerRec.Reset();
-        CreateSalonRepublicSetup('Cash receipts', 'NEW PAYMENT');
+        CreateSalonRepublicSetup('CASHRCPT', 'NEWPAYMEN');
 
         if not CustomerRec.FindFirst() then
             Error('No Customer record exists in the current company.');
