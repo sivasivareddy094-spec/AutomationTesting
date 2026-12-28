@@ -14,7 +14,7 @@ codeunit 90005 "New Payment Posting Tests"
 
     // TC01: Convenience Fee = 0 and Payment posting succeeds
     [Test]
-    procedure TC01_ZeroFee_PaymentPosted()
+    procedure TC01_ZeroFee_PaymentPosted1()
     var
         PaymentGUID: Guid;
         ConvFeeGUID: Guid;
