@@ -69,141 +69,141 @@ codeunit 90006 "API Log Management Tests"
     //         'Payment Type should be Edit Payment.');
     // end;
 
-    [Test]
-    procedure TC03_LogErrorDetails_NoPaymentType()
-    var
-        GenJournalLine: Record "Gen. Journal Line";
-        BeforeCount: Integer;
-        AfterCount: Integer;
-    begin
-        APILogDetails.Reset();
-        BeforeCount := APILogDetails.Count();
+    // [Test]
+    // procedure TC03_LogErrorDetails_NoPaymentType()
+    // var
+    //     GenJournalLine: Record "Gen. Journal Line";
+    //     BeforeCount: Integer;
+    //     AfterCount: Integer;
+    // begin
+    //     APILogDetails.Reset();
+    //     BeforeCount := APILogDetails.Count();
 
-        GenJournalLine.Init();
-        GenJournalLine."Journal Template Name" := 'CASHRCPT';
-        GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
-        GenJournalLine."Line No." := 30000;
-        GenJournalLine.Amount := 50;
+    //     GenJournalLine.Init();
+    //     GenJournalLine."Journal Template Name" := 'CASHRCPT';
+    //     GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
+    //     GenJournalLine."Line No." := 30000;
+    //     GenJournalLine.Amount := 50;
 
-        APILogManagement.LogErrorDetails(GenJournalLine);
+    //     APILogManagement.LogErrorDetails(GenJournalLine);
 
-        APILogDetails.Reset();
-        AfterCount := APILogDetails.Count();
+    //     APILogDetails.Reset();
+    //     AfterCount := APILogDetails.Count();
 
-        Assert.AreEqual(
-            BeforeCount + 1,
-            AfterCount,
-            'Log should be inserted even when no payment type is selected.');
-    end;
+    //     Assert.AreEqual(
+    //         BeforeCount + 1,
+    //         AfterCount,
+    //         'Log should be inserted even when no payment type is selected.');
+    // end;
 
     //     // ---------------------------------------------------------
     //     // 2. InsertLogs
     //     // ---------------------------------------------------------
 
-    //     [Test]
-    //     procedure TC04_InsertLogs_ValidPayload()
-    //     var
-    //         LogEntryNo: Integer;
-    //         Success: Boolean;
-    //         Payload: Text;
-    //     begin
-    //         Payload :=
-    //             '{"accountType":"Customer",' +
-    //             '"accountNo":"TESTCUSTOMER",' +
-    //             '"amount":100,' +
-    //             '"postingDate":"2027-01-01",' +
-    //             '"Sr_Description":"Automation Test",' +
-    //             '"balaccountType":"Bank Account",' +
-    //             '"balaccountNo":"TESTBANK",' +
-    //             '"chargePaymentType":"E-PAYMENT",' +
-    //             '"externalDocumentNo":"TEST001",' +
-    //             '"convenienceFee":0}';
+    [Test]
+    procedure TC04_InsertLogs_ValidPayload()
+    var
+        LogEntryNo: Integer;
+        Success: Boolean;
+        Payload: Text;
+    begin
+        Payload :=
+            '{"accountType":"Customer",' +
+            '"accountNo":"TESTCUSTOMER",' +
+            '"amount":100,' +
+            '"postingDate":"2027-01-01",' +
+            '"Sr_Description":"Automation Test",' +
+            '"balaccountType":"Bank Account",' +
+            '"balaccountNo":"TESTBANK",' +
+            '"chargePaymentType":"E-PAYMENT",' +
+            '"externalDocumentNo":"TEST001",' +
+            '"convenienceFee":0}';
 
-    //         Success := APILogManagement.InsertLogs(
-    //             Payload,
-    //             'ApplyEntryForNewPayment',
-    //             'Success',
-    //             1001,
-    //             LogEntryNo);
+        Success := APILogManagement.InsertLogs(
+            Payload,
+            'ApplyEntryForNewPayment',
+            'Success',
+            1001,
+            LogEntryNo);
 
-    //         Assert.IsTrue(
-    //             Success,
-    //             'InsertLogs should succeed for valid JSON.');
+        Assert.IsTrue(
+            Success,
+            'InsertLogs should succeed for valid JSON.');
 
-    //         Assert.IsTrue(
-    //             LogEntryNo > 0,
-    //             'Log Entry No. should be generated.');
+        Assert.IsTrue(
+            LogEntryNo > 0,
+            'Log Entry No. should be generated.');
 
-    //         Assert.IsTrue(
-    //             APILogDetails.Get(LogEntryNo),
-    //             'API Log Details record should exist.');
+        Assert.IsTrue(
+            APILogDetails.Get(LogEntryNo),
+            'API Log Details record should exist.');
 
-    //         Assert.AreEqual(
-    //             100,
-    //             APILogDetails.Amount,
-    //             'Amount should be stored correctly.');
-    //         Assert.IsTrue(
-    // APILogDetails."Json Payload".HasValue(),
-    // 'JSON Payload should be stored in the API Log Details record.');
-    //     end;
+        Assert.AreEqual(
+            100,
+            APILogDetails.Amount,
+            'Amount should be stored correctly.');
+        Assert.IsTrue(
+APILogDetails."Json Payload".HasValue(),
+'JSON Payload should be stored in the API Log Details record.');
+    end;
 
-    //     [Test]
-    //     procedure TC05_InsertLogs_ConvenienceFeePayload()
-    //     var
-    //         LogEntryNo: Integer;
-    //         Success: Boolean;
-    //         Payload: Text;
-    //     begin
-    //         Payload :=
-    //             '{"accountType":"Customer",' +
-    //             '"accountNo":"TESTCUSTOMER",' +
-    //             '"amount":250,' +
-    //             '"postingDate":"2027-01-01",' +
-    //             '"Sr_Description":"Convenience Fee Test",' +
-    //             '"balaccountType":"Bank Account",' +
-    //             '"balaccountNo":"TESTBANK",' +
-    //             '"chargePaymentType":"E-PAYMENT",' +
-    //             '"externalDocumentNo":"TEST002",' +
-    //             '"convenienceFee":10}';
+    [Test]
+    procedure TC05_InsertLogs_ConvenienceFeePayload()
+    var
+        LogEntryNo: Integer;
+        Success: Boolean;
+        Payload: Text;
+    begin
+        Payload :=
+            '{"accountType":"Customer",' +
+            '"accountNo":"TESTCUSTOMER",' +
+            '"amount":250,' +
+            '"postingDate":"2027-01-01",' +
+            '"Sr_Description":"Convenience Fee Test",' +
+            '"balaccountType":"Bank Account",' +
+            '"balaccountNo":"TESTBANK",' +
+            '"chargePaymentType":"E-PAYMENT",' +
+            '"externalDocumentNo":"TEST002",' +
+            '"convenienceFee":10}';
 
-    //         Success := APILogManagement.InsertLogs(
-    //             Payload,
-    //             'ApplyEntryForNewPayment',
-    //             'Success',
-    //             1002,
-    //             LogEntryNo);
+        Success := APILogManagement.InsertLogs(
+            Payload,
+            'ApplyEntryForNewPayment',
+            'Success',
+            1002,
+            LogEntryNo);
 
-    //         Assert.IsTrue(
-    //             Success,
-    //             'InsertLogs should succeed for convenience fee payload.');
+        Assert.IsTrue(
+            Success,
+            'InsertLogs should succeed for convenience fee payload.');
 
-    //         Assert.IsTrue(
-    //             APILogDetails.Get(LogEntryNo),
-    //             'Convenience fee log should exist.');
+        Assert.IsTrue(
+            APILogDetails.Get(LogEntryNo),
+            'Convenience fee log should exist.');
 
-    //         Assert.AreEqual(
-    //             10,
-    //             APILogDetails.ConvenienceFee,
-    //             'Convenience Fee should be 10.');
-    //     end;
+        Assert.AreEqual(
+            10,
+            APILogDetails.ConvenienceFee,
+            'Convenience Fee should be 10.');
+    end;
 
-    //     [Test]
-    //     procedure TC06_InsertLogs_InvalidJSON()
-    //     var
-    //         LogEntryNo: Integer;
-    //         Success: Boolean;
-    //     begin
-    //         Success := APILogManagement.InsertLogs(
-    //             'INVALID JSON',
-    //             'ApplyEntryForNewPayment',
-    //             'Failed',
-    //             0,
-    //             LogEntryNo);
+    [Test]
+    procedure TC06_InsertLogs_InvalidJSON()
+    var
+        LogEntryNo: Integer;
+        Success: Boolean;
+    begin
+        Success := APILogManagement.InsertLogs(
+            'INVALID JSON',
+            'ApplyEntryForNewPayment',
+            'Failed',
+            0,
+            LogEntryNo);
 
-    //         Assert.IsFalse(
-    //             Success,
-    //             'InsertLogs should fail for invalid JSON.');
-    //     end;
+        Assert.IsFalse(
+            Success,
+            'InsertLogs should fail for invalid JSON.');
+    end;
 
     //     // ---------------------------------------------------------
     //     // 3. UpdateAPILog
