@@ -53,7 +53,7 @@ codeunit 50015 "API Log Management"
     end;
     //SRBC-298 End
     //SRBC-412 START
-    [TryFunction]
+    // [TryFunction]
     procedure InsertLogs(JsonText: Text; ProcedureName: Text[1024]; ReturnValue: Text; CLEEntryNo: Integer; var LogEntryNo: Integer) //SRBC-535 29092026
     // procedure InsertLogs(JsonText: Text; ProcedureName: Text[1024]; ReturnValue: Text; CLEEntryNo: Integer)//SRBC-535 29092026
     var
