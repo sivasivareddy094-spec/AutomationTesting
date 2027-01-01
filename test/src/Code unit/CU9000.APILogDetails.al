@@ -40,61 +40,61 @@ codeunit 90006 "API Log Management Tests"
     //         'Payment Type should be Check Deposit.');
     // end;
 
+    // [Test]
+    // procedure TC02_LogErrorDetails_EditPayment()
+    // var
+    //     GenJournalLine: Record "Gen. Journal Line";
+    // begin
+    //     GenJournalLine.Init();
+    //     GenJournalLine."Journal Template Name" := 'CASHRCPT';
+    //     GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
+    //     GenJournalLine."Line No." := 20000;
+    //     GenJournalLine.Amount := 200;
+    //     GenJournalLine."Edit Payment" := true;
+
+    //     APILogManagement.LogErrorDetails(GenJournalLine);
+
+    //     APILogDetails.Reset();
+    //     APILogDetails.SetRange("Journal Template Name", 'CASHRCPT');
+    //     APILogDetails.SetRange("Journal Batch Name", 'NEWPAYMEN');
+    //     APILogDetails.SetRange("Gen Jnl Line No.", 20000);
+
+    //     Assert.IsTrue(
+    //         APILogDetails.FindLast(),
+    //         'Edit Payment API log should be created.');
+
+    //     Assert.AreEqual(
+    //         APILogDetails."Payment Type"::"Edit Payment",
+    //         APILogDetails."Payment Type",
+    //         'Payment Type should be Edit Payment.');
+    // end;
+
     [Test]
-    procedure TC02_LogErrorDetails_EditPayment()
+    procedure TC03_LogErrorDetails_NoPaymentType()
     var
         GenJournalLine: Record "Gen. Journal Line";
+        BeforeCount: Integer;
+        AfterCount: Integer;
     begin
+        APILogDetails.Reset();
+        BeforeCount := APILogDetails.Count();
+
         GenJournalLine.Init();
         GenJournalLine."Journal Template Name" := 'CASHRCPT';
         GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
-        GenJournalLine."Line No." := 20000;
-        GenJournalLine.Amount := 200;
-        GenJournalLine."Edit Payment" := true;
+        GenJournalLine."Line No." := 30000;
+        GenJournalLine.Amount := 50;
 
         APILogManagement.LogErrorDetails(GenJournalLine);
 
         APILogDetails.Reset();
-        APILogDetails.SetRange("Journal Template Name", 'CASHRCPT');
-        APILogDetails.SetRange("Journal Batch Name", 'NEWPAYMEN');
-        APILogDetails.SetRange("Gen Jnl Line No.", 20000);
-
-        Assert.IsTrue(
-            APILogDetails.FindLast(),
-            'Edit Payment API log should be created.');
+        AfterCount := APILogDetails.Count();
 
         Assert.AreEqual(
-            APILogDetails."Payment Type"::"Edit Payment",
-            APILogDetails."Payment Type",
-            'Payment Type should be Edit Payment.');
+            BeforeCount + 1,
+            AfterCount,
+            'Log should be inserted even when no payment type is selected.');
     end;
-
-    //     [Test]
-    //     procedure TC03_LogErrorDetails_NoPaymentType()
-    //     var
-    //         GenJournalLine: Record "Gen. Journal Line";
-    //         BeforeCount: Integer;
-    //         AfterCount: Integer;
-    //     begin
-    //         APILogDetails.Reset();
-    //         BeforeCount := APILogDetails.Count();
-
-    //         GenJournalLine.Init();
-    //         GenJournalLine."Journal Template Name" := 'CASHRCPT';
-    //         GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
-    //         GenJournalLine."Line No." := 30000;
-    //         GenJournalLine.Amount := 50;
-
-    //         APILogManagement.LogErrorDetails(GenJournalLine);
-
-    //         APILogDetails.Reset();
-    //         AfterCount := APILogDetails.Count();
-
-    //         Assert.AreEqual(
-    //             BeforeCount + 1,
-    //             AfterCount,
-    //             'Log should be inserted even when no payment type is selected.');
-    //     end;
 
     //     // ---------------------------------------------------------
     //     // 2. InsertLogs
