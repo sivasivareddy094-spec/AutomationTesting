@@ -100,6 +100,7 @@ codeunit 90006 "API Log Management Tests"
     //     // 2. InsertLogs
     //     // ---------------------------------------------------------
 
+
     [Test]
     procedure TC04_InsertLogs_ValidPayload()
     var
@@ -142,10 +143,22 @@ codeunit 90006 "API Log Management Tests"
             100,
             APILogDetails.Amount,
             'Amount should be stored correctly.');
+
+        Assert.AreEqual(
+            'TESTCUSTOMER',
+            APILogDetails.AccountNo,
+            'Customer Account No. should be stored correctly.');
+
+        Assert.AreEqual(
+            0,
+            APILogDetails.ConvenienceFee,
+            'Convenience Fee should be zero.');
+
         Assert.IsTrue(
-APILogDetails."Json Payload".HasValue(),
-'JSON Payload should be stored in the API Log Details record.');
+            APILogDetails."Json Payload".HasValue(),
+            'JSON Payload should be stored.');
     end;
+
 
     [Test]
     procedure TC05_InsertLogs_ConvenienceFeePayload()
@@ -178,14 +191,33 @@ APILogDetails."Json Payload".HasValue(),
             'InsertLogs should succeed for convenience fee payload.');
 
         Assert.IsTrue(
+            LogEntryNo > 0,
+            'Log Entry No. should be generated.');
+
+        Assert.IsTrue(
             APILogDetails.Get(LogEntryNo),
             'Convenience fee log should exist.');
+
+        Assert.AreEqual(
+            250,
+            APILogDetails.Amount,
+            'Amount should be stored correctly.');
 
         Assert.AreEqual(
             10,
             APILogDetails.ConvenienceFee,
             'Convenience Fee should be 10.');
+
+        Assert.AreEqual(
+            'TESTCUSTOMER',
+            APILogDetails.AccountNo,
+            'Customer Account No. should be stored correctly.');
+
+        Assert.IsTrue(
+            APILogDetails."Json Payload".HasValue(),
+            'JSON Payload should be stored.');
     end;
+
 
     [Test]
     procedure TC06_InsertLogs_InvalidJSON()
@@ -193,6 +225,8 @@ APILogDetails."Json Payload".HasValue(),
         LogEntryNo: Integer;
         Success: Boolean;
     begin
+        Clear(LogEntryNo);
+
         Success := APILogManagement.InsertLogs(
             'INVALID JSON',
             'ApplyEntryForNewPayment',
@@ -202,7 +236,16 @@ APILogDetails."Json Payload".HasValue(),
 
         Assert.IsFalse(
             Success,
-            'InsertLogs should fail for invalid JSON.');
+            'InsertLogs should return false for invalid JSON.');
+
+        Assert.AreEqual(
+            0,
+            LogEntryNo,
+            'Log Entry No. should remain zero for invalid JSON.');
+
+        Assert.IsFalse(
+            APILogDetails.Get(LogEntryNo),
+            'No API Log record should be created for invalid JSON.');
     end;
 
     //     // ---------------------------------------------------------
