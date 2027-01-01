@@ -11,63 +11,63 @@ codeunit 90006 "API Log Management Tests"
     // 1. LogErrorDetails
     // ---------------------------------------------------------
 
+    // [Test]
+    // procedure TC01_LogErrorDetails_CheckDeposit()
+    // var
+    //     GenJournalLine: Record "Gen. Journal Line";
+    // begin
+    //     GenJournalLine.Init();
+    //     GenJournalLine."Journal Template Name" := 'CASHRCPT';
+    //     GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
+    //     GenJournalLine."Line No." := 10000;
+    //     GenJournalLine.Amount := 100;
+    //     GenJournalLine.IsCheckDeposit := true;
+
+    //     APILogManagement.LogErrorDetails(GenJournalLine);
+
+    //     APILogDetails.Reset();
+    //     APILogDetails.SetRange("Journal Template Name", 'CASHRCPT');
+    //     APILogDetails.SetRange("Journal Batch Name", 'NEWPAYMEN');
+    //     APILogDetails.SetRange("Gen Jnl Line No.", 10000);
+
+    //     Assert.IsTrue(
+    //         APILogDetails.FindLast(),
+    //         'Check Deposit API log should be created.');
+
+    //     Assert.AreEqual(
+    //         APILogDetails."Payment Type"::"Check Deposit",
+    //         APILogDetails."Payment Type",
+    //         'Payment Type should be Check Deposit.');
+    // end;
+
     [Test]
-    procedure TC01_LogErrorDetails_CheckDeposit()
+    procedure TC02_LogErrorDetails_EditPayment()
     var
         GenJournalLine: Record "Gen. Journal Line";
     begin
         GenJournalLine.Init();
         GenJournalLine."Journal Template Name" := 'CASHRCPT';
         GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
-        GenJournalLine."Line No." := 10000;
-        GenJournalLine.Amount := 100;
-        GenJournalLine.IsCheckDeposit := true;
+        GenJournalLine."Line No." := 20000;
+        GenJournalLine.Amount := 200;
+        GenJournalLine."Edit Payment" := true;
 
         APILogManagement.LogErrorDetails(GenJournalLine);
 
         APILogDetails.Reset();
         APILogDetails.SetRange("Journal Template Name", 'CASHRCPT');
         APILogDetails.SetRange("Journal Batch Name", 'NEWPAYMEN');
-        APILogDetails.SetRange("Gen Jnl Line No.", 10000);
+        APILogDetails.SetRange("Gen Jnl Line No.", 20000);
 
         Assert.IsTrue(
             APILogDetails.FindLast(),
-            'Check Deposit API log should be created.');
+            'Edit Payment API log should be created.');
 
         Assert.AreEqual(
-            APILogDetails."Payment Type"::"Check Deposit",
+            APILogDetails."Payment Type"::"Edit Payment",
             APILogDetails."Payment Type",
-            'Payment Type should be Check Deposit.');
+            'Payment Type should be Edit Payment.');
     end;
-
-    //     [Test]
-    //     procedure TC02_LogErrorDetails_EditPayment()
-    //     var
-    //         GenJournalLine: Record "Gen. Journal Line";
-    //     begin
-    //         GenJournalLine.Init();
-    //         GenJournalLine."Journal Template Name" := 'CASHRCPT';
-    //         GenJournalLine."Journal Batch Name" := 'NEWPAYMEN';
-    //         GenJournalLine."Line No." := 20000;
-    //         GenJournalLine.Amount := 200;
-    //         GenJournalLine."Edit Payment" := true;
-
-    //         APILogManagement.LogErrorDetails(GenJournalLine);
-
-    //         APILogDetails.Reset();
-    //         APILogDetails.SetRange("Journal Template Name", 'CASHRCPT');
-    //         APILogDetails.SetRange("Journal Batch Name", 'NEWPAYMEN');
-    //         APILogDetails.SetRange("Gen Jnl Line No.", 20000);
-
-    //         Assert.IsTrue(
-    //             APILogDetails.FindLast(),
-    //             'Edit Payment API log should be created.');
-
-    //         Assert.AreEqual(
-    //             APILogDetails."Payment Type"::"Edit Payment",
-    //             APILogDetails."Payment Type",
-    //             'Payment Type should be Edit Payment.');
-    //     end;
 
     //     [Test]
     //     procedure TC03_LogErrorDetails_NoPaymentType()
