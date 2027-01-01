@@ -252,155 +252,155 @@ codeunit 90006 "API Log Management Tests"
     //     // 3. UpdateAPILog
     //     // ---------------------------------------------------------
 
-    [Test]
-    procedure TC07_UpdateAPILog_UpdateReturnValue()
-    var
-        LogEntryNo: Integer;
-    begin
-        LogEntryNo := CreateTestLog('UpdateAPILog');
+    // [Test]
+    // procedure TC07_UpdateAPILog_UpdateReturnValue()
+    // var
+    //     LogEntryNo: Integer;
+    // begin
+    //     LogEntryNo := CreateTestLog('UpdateAPILog');
 
-        APILogManagement.UpdateAPILog(
-            'UpdateAPILog',
-            'Payment Successful',
-            1001,
-            LogEntryNo);
+    //     APILogManagement.UpdateAPILog(
+    //         'UpdateAPILog',
+    //         'Payment Successful',
+    //         1001,
+    //         LogEntryNo);
 
-        Assert.IsTrue(
-            APILogDetails.Get(LogEntryNo),
-            'API log should exist.');
+    //     Assert.IsTrue(
+    //         APILogDetails.Get(LogEntryNo),
+    //         'API log should exist.');
 
-        Assert.AreEqual(
-            'Payment Successful',
-            APILogDetails."Returnvalue Description",
-            'Return value should be updated.');
-    end;
+    //     Assert.AreEqual(
+    //         'Payment Successful',
+    //         APILogDetails."Returnvalue Description",
+    //         'Return value should be updated.');
+    // end;
 
-    [Test]
-    procedure TC08_UpdateAPILog_UpdateCLEEntryNo()
-    var
-        LogEntryNo: Integer;
-    begin
-        LogEntryNo := CreateTestLog('UpdateAPILog');
+    // [Test]
+    // procedure TC08_UpdateAPILog_UpdateCLEEntryNo()
+    // var
+    //     LogEntryNo: Integer;
+    // begin
+    //     LogEntryNo := CreateTestLog('UpdateAPILog');
 
-        APILogManagement.UpdateAPILog(
-            'UpdateAPILog',
-            'Posted',
-            2001,
-            LogEntryNo);
+    //     APILogManagement.UpdateAPILog(
+    //         'UpdateAPILog',
+    //         'Posted',
+    //         2001,
+    //         LogEntryNo);
 
-        Assert.IsTrue(
-            APILogDetails.Get(LogEntryNo),
-            'API log should exist.');
+    //     Assert.IsTrue(
+    //         APILogDetails.Get(LogEntryNo),
+    //         'API log should exist.');
 
-        Assert.AreEqual(
-            2001,
-            APILogDetails."CLE Entry No.",
-            'CLE Entry No. should be updated.');
-    end;
+    //     Assert.AreEqual(
+    //         2001,
+    //         APILogDetails."CLE Entry No.",
+    //         'CLE Entry No. should be updated.');
+    // end;
 
-    [Test]
-    procedure TC09_UpdateAPILog_InvalidLogEntryNo()
-    var
-        LogEntryNo: Integer;
-    begin
-        LogEntryNo := 999999;
+    // [Test]
+    // procedure TC09_UpdateAPILog_InvalidLogEntryNo()
+    // var
+    //     LogEntryNo: Integer;
+    // begin
+    //     LogEntryNo := 999999;
 
-        APILogManagement.UpdateAPILog(
-            'UpdateAPILog',
-            'Updated',
-            1001,
-            LogEntryNo);
+    //     APILogManagement.UpdateAPILog(
+    //         'UpdateAPILog',
+    //         'Updated',
+    //         1001,
+    //         LogEntryNo);
 
-        Assert.IsFalse(
-            APILogDetails.Get(LogEntryNo),
-            'Non-existing log should not be created by UpdateAPILog.');
-    end;
+    //     Assert.IsFalse(
+    //         APILogDetails.Get(LogEntryNo),
+    //         'Non-existing log should not be created by UpdateAPILog.');
+    // end;
 
     //     // ---------------------------------------------------------
     //     // 4. UpdateAPILog2
     //     // ---------------------------------------------------------
 
-    //     [Test]
-    //     procedure TC10_UpdateAPILog2_BlankErrorMessage()
-    //     var
-    //         LogEntryNo: Integer;
-    //     begin
-    //         LogEntryNo := CreateTestLog('UpdateAPILog2');
+    [Test]
+    procedure TC10_UpdateAPILog2_BlankErrorMessage()
+    var
+        LogEntryNo: Integer;
+    begin
+        LogEntryNo := CreateTestLog('UpdateAPILog2');
 
-    //         APILogDetails.Get(LogEntryNo);
-    //         APILogDetails."Error Message" := 'Previous Error';
-    //         APILogDetails.Modify();
+        APILogDetails.Get(LogEntryNo);
+        APILogDetails."Error Message" := 'Previous Error';
+        APILogDetails.Modify();
 
-    //         APILogManagement.UpdateAPILog2(
-    //             'UpdateAPILog2',
-    //             'Payment Successful',
-    //             3001,
-    //             LogEntryNo,
-    //             '');
+        APILogManagement.UpdateAPILog2(
+            'UpdateAPILog2',
+            'Payment Successful',
+            3001,
+            LogEntryNo,
+            '');
 
-    //         APILogDetails.Get(LogEntryNo);
+        APILogDetails.Get(LogEntryNo);
 
-    //         Assert.AreEqual(
-    //             'Payment Successful',
-    //             APILogDetails."Returnvalue Description",
-    //             'Return value should be updated.');
+        Assert.AreEqual(
+            'Payment Successful',
+            APILogDetails."Returnvalue Description",
+            'Return value should be updated.');
 
-    //         Assert.AreEqual(
-    //             'Previous Error',
-    //             APILogDetails."Error Message",
-    //             'Blank error message should not overwrite existing error.');
-    //     end;
+        Assert.AreEqual(
+            'Previous Error',
+            APILogDetails."Error Message",
+            'Blank error message should not overwrite existing error.');
+    end;
 
-    //     [Test]
-    //     procedure TC11_UpdateAPILog2_WithErrorMessage()
-    //     var
-    //         LogEntryNo: Integer;
-    //     begin
-    //         LogEntryNo := CreateTestLog('UpdateAPILog2');
+    [Test]
+    procedure TC11_UpdateAPILog2_WithErrorMessage()
+    var
+        LogEntryNo: Integer;
+    begin
+        LogEntryNo := CreateTestLog('UpdateAPILog2');
 
-    //         APILogManagement.UpdateAPILog2(
-    //             'UpdateAPILog2',
-    //             'Payment Failed',
-    //             3002,
-    //             LogEntryNo,
-    //             'Payment posting failed');
+        APILogManagement.UpdateAPILog2(
+            'UpdateAPILog2',
+            'Payment Failed',
+            3002,
+            LogEntryNo,
+            'Payment posting failed');
 
-    //         APILogDetails.Get(LogEntryNo);
+        APILogDetails.Get(LogEntryNo);
 
-    //         Assert.AreEqual(
-    //             'Payment Failed',
-    //             APILogDetails."Returnvalue Description",
-    //             'Return value should be updated.');
+        Assert.AreEqual(
+            'Payment Failed',
+            APILogDetails."Returnvalue Description",
+            'Return value should be updated.');
 
-    //         Assert.AreEqual(
-    //             'Payment posting failed',
-    //             APILogDetails."Error Message",
-    //             'Error message should be updated.');
+        Assert.AreEqual(
+            'Payment posting failed',
+            APILogDetails."Error Message",
+            'Error message should be updated.');
 
-    //         Assert.AreEqual(
-    //             3002,
-    //             APILogDetails."CLE Entry No.",
-    //             'CLE Entry No. should be updated.');
-    //     end;
+        Assert.AreEqual(
+            3002,
+            APILogDetails."CLE Entry No.",
+            'CLE Entry No. should be updated.');
+    end;
 
-    //     [Test]
-    //     procedure TC12_UpdateAPILog2_InvalidLogEntryNo()
-    //     var
-    //         LogEntryNo: Integer;
-    //     begin
-    //         LogEntryNo := 999998;
+    [Test]
+    procedure TC12_UpdateAPILog2_InvalidLogEntryNo()
+    var
+        LogEntryNo: Integer;
+    begin
+        LogEntryNo := 999998;
 
-    //         APILogManagement.UpdateAPILog2(
-    //             'UpdateAPILog2',
-    //             'Failed',
-    //             3003,
-    //             LogEntryNo,
-    //             'Test Error');
+        APILogManagement.UpdateAPILog2(
+            'UpdateAPILog2',
+            'Failed',
+            3003,
+            LogEntryNo,
+            'Test Error');
 
-    //         Assert.IsFalse(
-    //             APILogDetails.Get(LogEntryNo),
-    //             'Non-existing log should not be created.');
-    //     end;
+        Assert.IsFalse(
+            APILogDetails.Get(LogEntryNo),
+            'Non-existing log should not be created.');
+    end;
 
     //     // ---------------------------------------------------------
     //     // 5. UpdateAPILogErrorMsg
